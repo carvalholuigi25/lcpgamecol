@@ -1,26 +1,44 @@
 import { Link } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Text, View } from 'react-native';
+import { Animated, Image, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useSession } from '@/auth';
 import { Chip, makeStyles } from '@/components';
 import { isAdmin } from '@/features/users';
 import { useTheme } from '@/theme';
+import { useState, useEffect } from 'react';
 
 // Main screen the splash hands over to.
 export default function HomeScreen() {
   const { t } = useTranslation();
   const styles = makeStyles(useTheme());
   const { user } = useSession();
+  const [fade] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    Animated.timing(fade, {
+      toValue: 1,
+      duration: 500,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [fade]);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <ScrollView contentContainerStyle={styles.containerHome}>
-        <Text style={styles.heading}>{t('Game Shelf')}</Text>
-        <Text style={styles.muted}>{t('Your collection')}</Text>
+        <Animated.View style={[styles.brand, { opacity: fade }]}>
+          <Image
+            source={require('@assets/splash-icon.png')}
+            style={styles.logo}
+            resizeMode="contain"
+            accessibilityIgnoresInvertColors
+          />
+          <Text style={styles.heading}>{t('Game Shelf')}</Text>
+          <Text style={styles.muted}>{t('Your collection')}</Text>
+        </Animated.View>
 
-        <View style={styles.row}>
+        <View style={styles.rowHome}>
           <Link href="/games" asChild>
             <Chip label={t('Games')} styles={styles} />
           </Link>
