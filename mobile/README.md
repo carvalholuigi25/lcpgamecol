@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="lcpgamecol app icon" width="128" /></p>
+
 # lcpgamecol mobile
 
 Expo (SDK 58) + Expo Router client for Android, iOS and the web. See `../PLANS.md` for the roadmap.
@@ -49,3 +51,18 @@ Commit both files. CI fails when `schema.d.ts` does not match `openapi.json`.
 Strings live in `../locales/<lang>.json`, keyed by the English text, with `{name}`
 placeholders. The web bundle (`scripts/minify_js.mjs`) and this app both read them, and
 `metro.config.js` adds that folder to Metro's `watchFolders`.
+
+## Logo and icons
+
+`scripts/logo/make_logo.py` draws the logo (SVG) and `scripts/logo/render.py` renders the
+app icon, Android adaptive icon layers, splash image, favicon and wordmarks into `assets/`
+with headless Chrome and Pillow:
+
+```bash
+python scripts/logo/make_logo.py <tmp>/logo-svg
+python scripts/logo/render.py <tmp>/logo-svg <tmp>/logo-png assets
+cp <tmp>/logo-svg/favicon.svg ../public/images/favicon.svg   # the website favicon
+```
+
+The home-screen icon and the native splash only change in a new build (`npx expo run:android`
+or an EAS build), not in an over-the-air update.
