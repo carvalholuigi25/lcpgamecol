@@ -126,7 +126,9 @@ def test_new_feedback_notifies_administrators(client, viewer_headers, admin_head
     assert notifications["unread"] == 1
     assert notifications["items"][0]["kind"] == "feedback_new"
     assert notifications["items"][0]["link"] == "/feedback#manage"
-    assert client.get("/notifications", headers=viewer_headers).json()["unread"] == 0
+    # The sender only hears about the achievement their first feedback unlocked.
+    viewer_kinds = [item["kind"] for item in client.get("/notifications", headers=viewer_headers).json()["items"]]
+    assert viewer_kinds == ["achievement"]
 
 
 def test_only_administrators_manage_feedback(client, viewer_headers):

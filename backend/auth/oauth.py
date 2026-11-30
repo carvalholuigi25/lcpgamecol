@@ -128,7 +128,9 @@ def get_or_create_principal(
                     identity["username"], row["role"]
                 )
 
-        if not auth.REGISTRATION_ENABLED:
+        from backend.auth import account_settings
+
+        if not account_settings.registration_open():
             raise OAuthLoginError("New account registration is disabled.")
 
         occupied = connection.execute(
@@ -179,3 +181,85 @@ def get_or_create_principal(
         connection.commit()
 
     return auth.Principal(username, auth.ROLE_VIEWER)
+
+
+# --- handing a finished sign-in back to the mobile app ----------------------------------
+#
+# The app opens /auth/oauth/<provider>?app_redirect=lcpgamecol://oauth in a system
+# browser. The callback can't set cookies the app can read, and tokens must never ride in
+# a URL, so it redirects to the app with a short-lived one-time code instead; the app
+# trades that code for tokens (or a two-factor challenge) with POST /auth/oauth/exchange.
+
+APP_REDIRECT_SESSION_KEY = "oauth_app_redirect"
+APP_CODE_TTL_SECONDS = 120
+# Custom URL schemes the app may be sent back to (expo.scheme in mobile/app.config.ts).
+APP_REDIRECT_SCHEMES = {
+    scheme.strip().lower()
+    for scheme in os.getenv("OAUTH_APP_REDIRECT_SCHEMES", "lcpgamecol").split(",")
+    if scheme.strip()
+}
+
+
+def app_redirect_allowed(uri: str) -> bool:
+    """The app's own scheme, Expo Go (exp://, development only), or a trusted web origin."""
+    from urllib.parse import urlsplit
+
+    from backend.auth import two_factor
+
+    if not uri or len(uri) > 512 or any(char in uri for char in "\r\n\\"):
+        return False
+    parts = urlsplit(uri)
+    scheme = parts.scheme.lower()
+    if scheme in APP_REDIRECT_SCHEMES:
+        return True
+    if scheme == "exp" and two_factor.DEV_MODE:
+        return True
+    if scheme in {"http", "https"}:
+        return f"{scheme}://{parts.netloc.lower()}" in {
+            origin.lower().rstrip("/") for origin in auth.get_trusted_origins()
+        }
+    return False
+
+
+def app_redirect_url(base: str, **params: str) -> str:
+    from urllib.parse import urlencode
+
+    separator = "&" if "?" in base else "?"
+    return f"{base}{separator}{urlencode(params)}"
+
+
+def _code_hash(code: str) -> str:
+    return hashlib.sha256(code.encode("utf-8")).hexdigest()
+
+
+def create_app_code(payload: dict) -> str:
+    """Store what the app gets for this sign-in (a session or a 2FA challenge); return the code."""
+    import json
+    import time
+
+    code = secrets.token_urlsafe(32)
+    now = time.time()
+    with closing(database.get_connection()) as connection:
+        connection.execute("DELETE FROM oauth_app_codes WHERE expires_at < ?", (now,))
+        connection.execute(
+            "INSERT INTO oauth_app_codes (code_hash, payload, expires_at) VALUES (?, ?, ?)",
+            (_code_hash(code), json.dumps(payload), now + APP_CODE_TTL_SECONDS),
+        )
+        connection.commit()
+    return code
+
+
+def redeem_app_code(code: str) -> dict:
+    """Return the stored payload once; a used, unknown or expired code raises OAuthLoginError."""
+    import json
+    import time
+
+    with closing(database.get_connection()) as connection:
+        row = connection.execute(
+            "DELETE FROM oauth_app_codes WHERE code_hash = ? RETURNING payload, expires_at",
+            (_code_hash(code),),
+        ).fetchone()
+        connection.commit()
+    if not row or row["expires_at"] < time.time():
+        raise OAuthLoginError("This sign-in link has expired. Sign in again.")
+    return json.loads(row["payload"])

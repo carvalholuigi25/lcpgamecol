@@ -14,7 +14,9 @@ Planned work and known gaps. Move items to `CHANGELOG.md` when they ship.
 - [ ] Let users edit their comments.
 - [ ] Let users appeal a hidden or removed post, and keep a moderation history (who approved, hid, or deleted what, and when).
 - [ ] Load Quill from `/nmodules` (add it to `package.json`) instead of the jsDelivr CDN, so the editors work offline.
-- [ ] Add achievement badges for one-off milestones (for example, "First review"). Rank badges are done.
+- [ ] Show the one-off milestone achievements (`/users/me/achievements`) on the web profile page; the mobile app already has them.
+- [ ] Translate the new mobile app strings (passkeys, security, XP, achievements, notifications, feedback, themes, pagination) into the other languages.
+- [ ] Serve `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json` so passkeys work in the native apps.
 - [ ] Add the seasonal themes to the API docs theme menu (`/docs`).
 - [ ] Add cool personalization for user profile.
 

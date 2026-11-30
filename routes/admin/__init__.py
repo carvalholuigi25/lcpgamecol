@@ -82,6 +82,7 @@ def get_dashboard_summary(_principal: Principal = Depends(require_admin)) -> dic
     }
 
 from routes.admin.access_control import router as access_control_router  # noqa: E402
+from routes.admin.account_settings import router as account_settings_router  # noqa: E402
 from routes.admin.development import router as development_router  # noqa: E402
 from routes.admin.game_data import router as game_data_router  # noqa: E402
 from routes.admin.permissions import router as permissions_router  # noqa: E402
@@ -89,6 +90,7 @@ from routes.admin.uploads import router as uploads_router  # noqa: E402
 from routes.admin.users import router as users_router  # noqa: E402
 
 router.include_router(access_control_router)
+router.include_router(account_settings_router)
 router.include_router(development_router)
 router.include_router(game_data_router)
 router.include_router(permissions_router)

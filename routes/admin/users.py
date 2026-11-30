@@ -178,6 +178,8 @@ def _profiles(usernames: list[str]) -> list[dict]:
                 "avatar_url": profile["avatar_url"] if profile else None,
                 "cover_url": profile["cover_url"] if profile else None,
                 "email": profile["email"] if profile else None,
+                "gender": profile["gender"] if profile else None,
+                "birth_date": profile["birth_date"] if profile else None,
                 "two_factor_enabled": key in two_factor_users,
                 "xp": xp_totals.get(key, 0),
                 "rank": xp.badge(xp_totals.get(key, 0)),

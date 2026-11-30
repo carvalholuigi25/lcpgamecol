@@ -1,9 +1,10 @@
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Annotated
+from datetime import date
+from typing import Annotated, Literal
 
-from fastapi import BackgroundTasks, Depends, FastAPI, Request, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -12,14 +13,14 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import RedirectResponse
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from starlette import status
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import FileResponse, HTMLResponse, PlainTextResponse
 
 from backend.access.middleware import AccessControlMiddleware
-from backend.auth import oauth, two_factor
+from backend.auth import account_settings, oauth, two_factor
 from backend.auth.auth import (
     AUTH_COOKIE_SECURE,
     REFRESH_COOKIE_NAME,
@@ -38,6 +39,7 @@ from backend.auth.auth import (
 from backend.auth.rate_limit import RateLimitMiddleware
 from backend.auth.routes import router as account_router
 from backend.database.database import initialize_database
+from backend.mail.mailer import email_problem
 from backend.realtime.hub import router as realtime_router
 from error_pages.error_pages import ERROR_PAGE_FILES, accepts_html, error_page_response
 from routes import router
@@ -65,9 +67,42 @@ def _get_cors_origins() -> list[str]:
     return get_trusted_origins()
 
 
+Gender = Literal["female", "male", "non_binary", "other", "prefer_not_to_say"]
+MIN_REGISTRATION_AGE = int(os.getenv("MIN_REGISTRATION_AGE", "13"))
+MAX_REGISTRATION_AGE = 120
+
+
 class RegistrationRequest(BaseModel):
     username: str = Field(min_length=1, max_length=64)
     password: str = Field(min_length=1, max_length=256)
+    # Optional so older clients keep working; the mobile app always sends them.
+    email: str | None = Field(default=None, max_length=254)
+    gender: Gender | None = None
+    birth_date: date | None = None
+
+    @field_validator("email")
+    @classmethod
+    def check_email(cls, value: str | None) -> str | None:
+        value = (value or "").strip()
+        if not value:
+            return None
+        problem = email_problem(value)
+        if problem:
+            raise ValueError(problem)
+        return value.lower()
+
+    @field_validator("birth_date")
+    @classmethod
+    def check_birth_date(cls, value: date | None) -> date | None:
+        if value is None:
+            return None
+        today = date.today()
+        age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
+        if value > today or age > MAX_REGISTRATION_AGE:
+            raise ValueError("Enter a valid date of birth.")
+        if age < MIN_REGISTRATION_AGE:
+            raise ValueError(f"You must be at least {MIN_REGISTRATION_AGE} years old to register.")
+        return value
 
 
 class TokenPair(BaseModel):
@@ -272,6 +307,8 @@ def login(
     finish with POST /auth/two-factor/verify."""
     client_id = request.client.host if request.client else "unknown"
     principal = authenticate(form_data, client_id)
+    if not account_settings.sign_in_allowed(principal.role):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=account_settings.SIGN_IN_CLOSED)
     method = two_factor.enabled_method(principal.username)
     if method and two_factor.skip_for_development(principal.username):
         method = None
@@ -286,7 +323,12 @@ def login(
 @app.post("/auth/register", status_code=201, tags=["authentication"])
 def register(body: RegistrationRequest, request: Request) -> dict[str, str]:
     client_id = request.client.host if request.client else "unknown"
-    principal = register_user(body.username, body.password, client_id)
+    profile = {
+        "email": body.email,
+        "gender": body.gender,
+        "birth_date": body.birth_date.isoformat() if body.birth_date else None,
+    }
+    principal = register_user(body.username, body.password, client_id, profile)
     return {"username": principal.username, "role": principal.role}
 
 

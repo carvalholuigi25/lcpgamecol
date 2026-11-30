@@ -99,6 +99,12 @@ def qr_svg_data_uri(text: str) -> str:
     return segno.make(text, error="m").svg_data_uri(scale=5, border=2)
 
 
+def qr_png_data_uri(text: str) -> str:
+    """The same QR code as a base64 PNG, for clients that can't draw SVG data URIs
+    (React Native's image views on Android). Sharp pixels: scale 8 is about 260 px wide."""
+    return segno.make(text, error="m").png_data_uri(scale=8, border=2)
+
+
 def normalize_code(code: str) -> str:
     return "".join(character for character in code.upper() if character.isalnum())
 
@@ -213,7 +219,13 @@ def start_setup(username: str, method: str) -> dict:
 
     if method == METHOD_TOTP:
         uri = otpauth_uri(secret, username)
-        return {"method": method, "secret": secret, "otpauth_uri": uri, "qr_code": qr_svg_data_uri(uri)}
+        return {
+            "method": method,
+            "secret": secret,
+            "otpauth_uri": uri,
+            "qr_code": qr_svg_data_uri(uri),
+            "qr_code_png": qr_png_data_uri(uri),
+        }
     result = _send_code_email(username, code, "turn on two-factor sign-in")
     if result not in (mailer.STATUS_SENT, mailer.STATUS_SAVED):
         raise TwoFactorError("The code email could not be sent. Try again later.")

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from backend.database.database import get_connection
+from backend.gamification import achievements
 from backend.realtime.hub import hub
 
 LEVEL_STEP_XP = 100
@@ -45,6 +46,7 @@ ACTIONS = {
     "feedback": Action(20, "Send feedback", daily_limit=3),
     "profile": Action(25, "Complete your profile"),
     "two_factor": Action(100, "Turn on two-step sign-in"),
+    "passkey": Action(50, "Add a passkey"),
 }
 
 # (first level, name), lowest first.
@@ -149,6 +151,9 @@ def award(username: str, action: str, ref: object = ONCE) -> int:
             if cursor.rowcount == 0:
                 return 0
             connection.commit()
+            action_count = connection.execute(
+                "SELECT COUNT(*) FROM user_xp_events WHERE username = ? AND action = ?", (username, action)
+            ).fetchone()[0]
     except sqlite3.Error as error:
         logger.warning("XP for %s (%s) was not saved: %s", username, action, error)
         return 0
@@ -160,6 +165,19 @@ def award(username: str, action: str, ref: object = ONCE) -> int:
         from routes.users.notifications import notify
 
         notify(username, "level_up", f"You reached level {after['level']}", f"Your rank: {after['rank']}.", "/profile")
+    unlocked = achievements.newly_unlocked(action, action_count, level_for(before), after["level"])
+    if unlocked:
+        from routes.users.notifications import notify
+
+        for achievement in unlocked:
+            notify(
+                username,
+                "achievement",
+                f"Achievement unlocked: {achievement.title}",
+                achievement.description,
+                "/achievements",
+            )
+        hub.publish("achievementsChanged", {"unlocked": [a.key for a in unlocked]}, username=username)
     return rule.xp
 
 

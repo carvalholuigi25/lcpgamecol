@@ -139,8 +139,9 @@ def test_reaching_a_new_level_sends_a_notification(client, viewer_headers, game_
     client.put(f"/games/{game_id}/reviews/mine", json={"rating": 5}, headers=viewer_headers)
     state = my_xp(client, viewer_headers)
     assert (state["level"], state["progress"]) == (2, 25)
-    notification = client.get("/notifications", headers=viewer_headers).json()["items"][0]
-    assert (notification["kind"], notification["title"]) == ("level_up", "You reached level 2")
+    items = client.get("/notifications", headers=viewer_headers).json()["items"]
+    level_ups = [(item["kind"], item["title"]) for item in items if item["kind"] == "level_up"]
+    assert level_ups == [("level_up", "You reached level 2")]
 
 
 def test_leaderboard_orders_by_xp(client, admin_headers, viewer_headers, game_id):

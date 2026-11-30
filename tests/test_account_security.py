@@ -119,6 +119,7 @@ def test_status_starts_off(client, player):
 def test_setup_needs_a_correct_code_before_turning_on(client, player):
     setup = client.post("/users/me/two-factor/setup", json={"method": "totp"}, headers=player).json()
     assert setup["qr_code"].startswith("data:image/svg+xml")
+    assert setup["qr_code_png"].startswith("data:image/png;base64,")
     assert client.get("/users/me/two-factor", headers=player).json()["pending_method"] == "totp"
 
     assert client.post("/users/me/two-factor/enable", json={"code": "000000"}, headers=player).status_code == 400
