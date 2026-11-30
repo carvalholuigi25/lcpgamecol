@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import type { Theme } from '@/theme';
 
 /** Shared screen styles built from the current theme tokens. */
-export function makeStyles({ colors, spacing, radius, typography }: Theme) {
+export function makeStyles({ colors, spacing, radius, typography, glass }: Theme) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.background },
     container: {
@@ -31,6 +31,22 @@ export function makeStyles({ colors, spacing, radius, typography }: Theme) {
     muted: { ...typography.caption, color: colors.muted },
     label: { ...typography.label, color: colors.text, marginTop: spacing.md },
     row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    /** Panel on top of the page; glass themes get a brighter outline. */
+    card: {
+      padding: spacing.lg,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
+      borderWidth: glass ? 1 : StyleSheet.hairlineWidth,
+      borderColor: colors.border,
+    },
+    /** Label on the left, value or control on the right. */
+    spread: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.md,
+    },
+    danger: { ...typography.label, color: colors.danger },
     chip: {
       paddingVertical: spacing.xs + 2,
       paddingHorizontal: spacing.md,

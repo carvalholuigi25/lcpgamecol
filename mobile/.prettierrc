@@ -1,6 +1,5 @@
 {
   "singleQuote": true,
-  "parser": "typescript",
   "trailingComma": "all",
   "printWidth": 100,
   "endOfLine": "lf"

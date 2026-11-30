@@ -328,6 +328,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/me/passkeys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List My Passkeys */
+        get: operations["list_my_passkeys_users_me_passkeys_get"];
+        put?: never;
+        /**
+         * Add Passkey
+         * @description Step 2: save the passkey the device just created.
+         */
+        post: operations["add_passkey_users_me_passkeys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/passkeys/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Passkey Options
+         * @description Step 1 of adding a passkey: WebAuthn creation options plus the `state` to send back.
+         */
+        post: operations["new_passkey_options_users_me_passkeys_options_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/passkeys/{credential_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Passkey */
+        delete: operations["remove_passkey_users_me_passkeys__credential_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users/me/xp": {
         parameters: {
             query?: never;
@@ -354,6 +412,43 @@ export interface paths {
         };
         /** Get Leaderboard */
         get: operations["get_leaderboard_users_xp_leaderboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get My Achievements */
+        get: operations["get_my_achievements_users_me_achievements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{username}/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get User Achievements
+         * @description Achievements are public to signed-in users, like the leaderboard.
+         */
+        get: operations["get_user_achievements_users__username__achievements_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1337,6 +1432,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/account-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Account Settings */
+        get: operations["get_account_settings_admin_account_settings_get"];
+        /** Update Account Settings */
+        put: operations["update_account_settings_admin_account_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/development/two-factor": {
         parameters: {
             query?: never;
@@ -1602,6 +1715,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Account Settings
+         * @description Whether the sign-in and register screens should offer their forms.
+         */
+        get: operations["public_account_settings_auth_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/oauth/providers": {
         parameters: {
             query?: never;
@@ -1626,7 +1759,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Oauth Login */
+        /**
+         * Oauth Login
+         * @description Start a social sign-in. Apps pass `app_redirect` (e.g. lcpgamecol://oauth) to get a
+         *     one-time code back instead of a web session; see POST /auth/oauth/exchange.
+         */
         get: operations["oauth_login_auth_oauth__provider__get"];
         put?: never;
         post?: never;
@@ -1647,6 +1784,66 @@ export interface paths {
         get: operations["oauth_callback_auth_oauth__provider__callback_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/oauth/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Exchange Oauth Code
+         * @description Finish a social sign-in started by an app: tokens, or a two-factor challenge.
+         */
+        post: operations["exchange_oauth_code_auth_oauth_exchange_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/passkey/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Passkey Sign In Options
+         * @description Start a passkey sign-in: WebAuthn request options plus the `state` to send back.
+         */
+        post: operations["passkey_sign_in_options_auth_passkey_options_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/passkey/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Passkey Sign In
+         * @description Finish a passkey sign-in. A passkey already proves two factors, so no 2FA code follows.
+         */
+        post: operations["passkey_sign_in_auth_passkey_verify_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1751,6 +1948,13 @@ export interface components {
             vpn?: components["schemas"]["VpnSettings"];
             lockdown?: components["schemas"]["LockdownSettings"];
         };
+        /** AccountSettingsUpdate */
+        AccountSettingsUpdate: {
+            /** Registration Enabled */
+            registration_enabled?: boolean | null;
+            /** Sign In Enabled */
+            sign_in_enabled?: boolean | null;
+        };
         /** Achievement */
         Achievement: {
             /** Title */
@@ -1809,6 +2013,17 @@ export interface components {
          * @enum {string}
          */
         AchievementType: "Platinum" | "Gold" | "Silver" | "Bronze";
+        /** AddPasskeyBody */
+        AddPasskeyBody: {
+            /** State */
+            state: string;
+            /** Credential */
+            credential: {
+                [key: string]: unknown;
+            };
+            /** Name */
+            name?: string | null;
+        };
         /** Body_import_games_admin_games_import_post */
         Body_import_games_admin_games_import_post: {
             /** File */
@@ -1869,6 +2084,11 @@ export interface components {
         DevBypassUpdate: {
             /** Enabled */
             enabled: boolean;
+        };
+        /** ExchangeBody */
+        ExchangeBody: {
+            /** Code */
+            code: string;
         };
         /** FeedbackCreate */
         FeedbackCreate: {
@@ -2469,6 +2689,15 @@ export interface components {
             /** Favorite Game Ids */
             favorite_game_ids?: number[] | null;
         };
+        /** PasskeySignInBody */
+        PasskeySignInBody: {
+            /** State */
+            state: string;
+            /** Credential */
+            credential: {
+                [key: string]: unknown;
+            };
+        };
         /** PasswordBody */
         PasswordBody: {
             /** Password */
@@ -2507,6 +2736,12 @@ export interface components {
             username: string;
             /** Password */
             password: string;
+            /** Email */
+            email?: string | null;
+            /** Gender */
+            gender?: ("female" | "male" | "non_binary" | "other" | "prefer_not_to_say") | null;
+            /** Birth Date */
+            birth_date?: string | null;
         };
         /**
          * ReleaseSort
@@ -3173,6 +3408,114 @@ export interface operations {
             };
         };
     };
+    list_my_passkeys_users_me_passkeys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    add_passkey_users_me_passkeys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPasskeyBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    new_passkey_options_users_me_passkeys_options_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    remove_passkey_users_me_passkeys__credential_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                credential_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_my_xp_users_me_xp_get: {
         parameters: {
             query?: never;
@@ -3215,6 +3558,61 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_achievements_users_me_achievements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    get_user_achievements_users__username__achievements_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -5392,6 +5790,63 @@ export interface operations {
             };
         };
     };
+    get_account_settings_admin_account_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    update_account_settings_admin_account_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_two_factor_bypass_admin_development_two_factor_get: {
         parameters: {
             query?: never;
@@ -5952,6 +6407,28 @@ export interface operations {
             };
         };
     };
+    public_account_settings_auth_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     oauth_providers_auth_oauth_providers_get: {
         parameters: {
             query?: never;
@@ -5978,7 +6455,9 @@ export interface operations {
     };
     oauth_login_auth_oauth__provider__get: {
         parameters: {
-            query?: never;
+            query?: {
+                app_redirect?: string | null;
+            };
             header?: never;
             path: {
                 provider: string;
@@ -6025,6 +6504,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exchange_oauth_code_auth_oauth_exchange_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExchangeBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    passkey_sign_in_options_auth_passkey_options_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    passkey_sign_in_auth_passkey_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasskeySignInBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

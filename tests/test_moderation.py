@@ -173,10 +173,15 @@ def test_hiding_and_removing_notify_the_author(client, admin, author, game_id):
 def test_admin_delete_notifies_but_own_delete_does_not(client, admin, author, game_id):
     own = comment(client, author, game_id).json()
     client.delete(f"/games/{game_id}/comments/{own['id']}", headers=author)
-    assert client.get("/notifications", headers=author).json()["items"] == []
+
+    def moderation_titles():
+        items = client.get("/notifications", headers=author).json()["items"]
+        return [item["title"] for item in items if item["kind"] != "achievement"]
+
+    assert moderation_titles() == []
     other = comment(client, author, game_id).json()
     client.delete(f"/games/{game_id}/comments/{other['id']}", headers=admin)
-    assert client.get("/notifications", headers=author).json()["items"][0]["title"] == "Your comment of Celeste was removed"
+    assert moderation_titles()[0] == "Your comment of Celeste was removed"
 
 
 def test_moderation_endpoints_are_admin_only(client, author, game_id):

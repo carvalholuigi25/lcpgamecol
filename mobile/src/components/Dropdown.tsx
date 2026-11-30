@@ -1,9 +1,16 @@
-import { useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme, type Theme } from '@/theme';
 
-export type DropdownOption<T extends string> = { value: T; label: string };
+const MAX_RENDERED_OPTIONS = 150;
+
+export type DropdownOption<T extends string> = {
+  value: T;
+  label: string;
+  /** Drawn before the label (a flag, an emoji, ...). */
+  icon?: ReactNode;
+};
 
 type DropdownProps<T extends string> = {
   /** Accessible name for the trigger and the option list. */
@@ -35,9 +42,12 @@ export function Dropdown<T extends string>({ label, value, options, onChange }: 
         onPress={() => setOpen(true)}
         style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}
       >
-        <Text style={styles.triggerText} numberOfLines={1}>
-          {current?.label ?? ''}
-        </Text>
+        <View style={styles.labelRow}>
+          {current?.icon}
+          <Text style={styles.triggerText} numberOfLines={1}>
+            {current?.label ?? ''}
+          </Text>
+        </View>
         <Text style={styles.caret}>▾</Text>
       </Pressable>
 
@@ -54,6 +64,9 @@ export function Dropdown<T extends string>({ label, value, options, onChange }: 
             <FlatList
               data={options}
               keyExtractor={(option) => option.value}
+              // Option lists are short (at most ~110 years); render them whole so fast
+              // scrolling never shows blank rows.
+              initialNumToRender={Math.min(options.length, MAX_RENDERED_OPTIONS)}
               renderItem={({ item }) => {
                 const selected = item.value === value;
                 return (
@@ -67,9 +80,12 @@ export function Dropdown<T extends string>({ label, value, options, onChange }: 
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
-                      {item.label}
-                    </Text>
+                    <View style={styles.labelRow}>
+                      {item.icon}
+                      <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
+                        {item.label}
+                      </Text>
+                    </View>
                     {selected ? <Text style={styles.check}>✓</Text> : null}
                   </Pressable>
                 );
@@ -96,7 +112,8 @@ function makeStyles({ colors, spacing, radius, typography }: Theme) {
       paddingHorizontal: spacing.md,
       paddingVertical: spacing.md,
     },
-    triggerText: { ...typography.body, flex: 1, color: colors.text },
+    labelRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+    triggerText: { ...typography.body, flexShrink: 1, color: colors.text },
     caret: { ...typography.body, color: colors.muted },
     pressed: { opacity: 0.7 },
     backdrop: {

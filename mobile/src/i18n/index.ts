@@ -2,6 +2,8 @@ import { getLocales } from 'expo-localization';
 import { createInstance, type i18n as I18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
+import { readPreference, writePreference } from '@/storage/preferences';
+
 // The same dictionaries the web pages use (repo root locales/<lang>.json). Keys are the
 // English text, so English needs no dictionary and a missing key shows the English text.
 import de from '../../../locales/de.json';
@@ -29,6 +31,21 @@ export const languageNames: Record<Language, string> = {
 };
 
 export const supportedLanguages = Object.keys(dictionaries) as Language[];
+
+/** Flag image per language under the server's /public/images/flags/ (same as the web picker). */
+export const languageFlags: Record<Language, string> = {
+  en: 'us',
+  pt: 'pt',
+  de: 'de',
+  fr: 'fr',
+  it: 'it',
+  es: 'es',
+  ja: 'jp',
+  hu: 'hu',
+};
+
+export const flagPath = (language: Language) =>
+  `/public/images/flags/${languageFlags[language]}.svg`;
 
 export function isSupportedLanguage(value: string | null | undefined): value is Language {
   return !!value && Object.hasOwn(dictionaries, value);
@@ -73,4 +90,15 @@ export function createI18n(language: Language = deviceLanguage()): I18n {
   return instance;
 }
 
-export const i18n = createI18n();
+/** The saved choice from Settings, else the device language. */
+function startupLanguage(): Language {
+  const saved = readPreference('language');
+  return isSupportedLanguage(saved) ? saved : deviceLanguage();
+}
+
+export const i18n = createI18n(startupLanguage());
+
+// Remember the language picked in Settings for the next launch.
+i18n.on('languageChanged', (language) => {
+  if (isSupportedLanguage(language)) writePreference('language', language);
+});

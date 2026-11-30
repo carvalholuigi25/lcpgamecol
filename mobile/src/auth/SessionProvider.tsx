@@ -10,8 +10,14 @@ import {
 
 import { NetworkError, onSessionExpired } from '@/api';
 
+import { startOAuth } from './oauth';
+import { getPasskey } from './passkeys';
 import * as authService from './service';
 import type { LoginResult, SessionUser } from './service';
+
+/** A social sign-in can also be closed by the user, or refused by the server. */
+export type OAuthLoginResult =
+  LoginResult | { kind: 'cancelled' } | { kind: 'error'; reason: string };
 
 export type SessionState =
   | { status: 'loading'; user: null }
@@ -21,6 +27,10 @@ export type SessionState =
 
 type SessionContextValue = SessionState & {
   signIn(username: string, password: string): Promise<LoginResult>;
+  /** Google / Microsoft in the system browser. */
+  signInWithOAuth(provider: string): Promise<OAuthLoginResult>;
+  /** A passkey saved on this device (or a nearby phone). */
+  signInWithPasskey(): Promise<LoginResult>;
   verifyTwoFactor(challengeToken: string, code: string): Promise<void>;
   resendTwoFactorCode(challengeToken: string): Promise<void>;
   signOut(): Promise<void>;
@@ -70,6 +80,25 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return result;
   }, []);
 
+  const finish = useCallback(async (result: LoginResult) => {
+    if (result.kind === 'signedIn') setState({ status: 'signedIn', user: await loadUser() });
+    return result;
+  }, []);
+
+  const signInWithOAuth = useCallback(
+    async (provider: string): Promise<OAuthLoginResult> => {
+      const outcome = await startOAuth(provider);
+      if (outcome.kind !== 'code') return outcome;
+      return finish(await authService.exchangeOAuthCode(outcome.code));
+    },
+    [finish],
+  );
+
+  const signInWithPasskey = useCallback(
+    async () => finish(await authService.loginWithPasskey(getPasskey)),
+    [finish],
+  );
+
   const verifyTwoFactor = useCallback(async (challengeToken: string, code: string) => {
     await authService.verifyTwoFactor(challengeToken, code);
     setState({ status: 'signedIn', user: await loadUser() });
@@ -84,11 +113,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       ...state,
       signIn,
+      signInWithOAuth,
+      signInWithPasskey,
       verifyTwoFactor,
       resendTwoFactorCode: authService.resendTwoFactorCode,
       signOut,
     }),
-    [state, signIn, verifyTwoFactor, signOut],
+    [state, signIn, signInWithOAuth, signInWithPasskey, verifyTwoFactor, signOut],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

@@ -126,7 +126,9 @@ def get_user(username: str) -> sqlite3.Row | None:
         return None
 
 
-def create_user(username: str, password: str, role: str) -> None:
+def create_user(username: str, password: str, role: str, profile: dict | None = None) -> None:
+    """Add an account; `profile` (email, gender, birth_date) goes to user_profiles in the same commit."""
+    now = datetime.now(UTC)
     with closing(database.get_connection()) as connection:
         try:
             connection.execute(
@@ -138,9 +140,18 @@ def create_user(username: str, password: str, role: str) -> None:
                     username,
                     hash_password(password),
                     role,
-                    datetime.now(UTC).isoformat(timespec="seconds"),
+                    now.isoformat(timespec="seconds"),
                 ),
             )
+            details = {key: (profile or {}).get(key) for key in ("email", "gender", "birth_date")}
+            if any(details.values()):
+                connection.execute(
+                    """
+                    INSERT INTO user_profiles (username, email, gender, birth_date, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (username, details["email"], details["gender"], details["birth_date"], now.isoformat()),
+                )
             connection.commit()
         except sqlite3.IntegrityError:
             raise UsernameTakenError(username) from None

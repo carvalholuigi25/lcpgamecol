@@ -351,6 +351,43 @@ def initialize_database() -> None:
         }
         if "email" not in profile_columns:
             connection.execute("ALTER TABLE user_profiles ADD COLUMN email TEXT NULL")
+        # Asked for when registering; both optional for older and social accounts.
+        for column in ("gender", "birth_date"):
+            if column not in profile_columns:
+                connection.execute(f"ALTER TABLE user_profiles ADD COLUMN {column} TEXT NULL")
+        connection.executescript(
+            """
+            -- Passkeys (WebAuthn credentials). credential_id and public_key are base64url.
+            CREATE TABLE IF NOT EXISTS user_passkeys (
+                credential_id TEXT PRIMARY KEY,
+                username TEXT NOT NULL,
+                public_key TEXT NOT NULL,
+                sign_count INTEGER NOT NULL DEFAULT 0,
+                transports TEXT NULL,
+                name TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                -- No foreign key: configured accounts (AUTH_USERS) have no users row.
+                last_used_at TEXT NULL
+            );
+            CREATE INDEX IF NOT EXISTS user_passkeys_username ON user_passkeys (username);
+
+            -- Pending passkey ceremonies; each challenge works once.
+            CREATE TABLE IF NOT EXISTS webauthn_challenges (
+                state TEXT PRIMARY KEY,
+                challenge TEXT NOT NULL,
+                purpose TEXT NOT NULL,
+                username TEXT NULL,
+                expires_at REAL NOT NULL
+            );
+
+            -- One-time codes that hand a finished social sign-in back to the mobile app.
+            CREATE TABLE IF NOT EXISTS oauth_app_codes (
+                code_hash TEXT PRIMARY KEY,
+                payload TEXT NOT NULL,
+                expires_at REAL NOT NULL
+            );
+            """
+        )
         # 'visible', 'pending' (waits for an administrator) or 'hidden'.
         for table in ("game_reviews", "game_comments"):
             columns = {row["name"] for row in connection.execute(f"PRAGMA table_info({table})")}  # nosec B608

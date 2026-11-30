@@ -743,6 +743,150 @@
         ]
       }
     },
+    "/users/me/passkeys": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "List My Passkeys",
+        "operationId": "list_my_passkeys_users_me_passkeys_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response List My Passkeys Users Me Passkeys Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Add Passkey",
+        "description": "Step 2: save the passkey the device just created.",
+        "operationId": "add_passkey_users_me_passkeys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPasskeyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Add Passkey Users Me Passkeys Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/users/me/passkeys/options": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "New Passkey Options",
+        "description": "Step 1 of adding a passkey: WebAuthn creation options plus the `state` to send back.",
+        "operationId": "new_passkey_options_users_me_passkeys_options_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response New Passkey Options Users Me Passkeys Options Post"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/users/me/passkeys/{credential_id}": {
+      "delete": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Remove Passkey",
+        "operationId": "remove_passkey_users_me_passkeys__credential_id__delete",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "credential_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Credential Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/me/xp": {
       "get": {
         "tags": [
@@ -809,6 +953,86 @@
                     "additionalProperties": true
                   },
                   "title": "Response Get Leaderboard Users Xp Leaderboard Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me/achievements": {
+      "get": {
+        "tags": [
+          "xp"
+        ],
+        "summary": "Get My Achievements",
+        "operationId": "get_my_achievements_users_me_achievements_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get My Achievements Users Me Achievements Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
+    "/users/{username}/achievements": {
+      "get": {
+        "tags": [
+          "xp"
+        ],
+        "summary": "Get User Achievements",
+        "description": "Achievements are public to signed-in users, like the leaderboard.",
+        "operationId": "get_user_achievements_users__username__achievements_get",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Username"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get User Achievements Users  Username  Achievements Get"
                 }
               }
             }
@@ -1728,7 +1952,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "default": 22,
+              "default": 30,
               "title": "Day"
             }
           },
@@ -4603,6 +4827,80 @@
         }
       }
     },
+    "/admin/account-settings": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get Account Settings",
+        "operationId": "get_account_settings_admin_account_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Get Account Settings Admin Account Settings Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Update Account Settings",
+        "operationId": "update_account_settings_admin_account_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Update Account Settings Admin Account Settings Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/admin/development/two-factor": {
       "get": {
         "tags": [
@@ -5430,6 +5728,30 @@
         ]
       }
     },
+    "/auth/settings": {
+      "get": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Public Account Settings",
+        "description": "Whether the sign-in and register screens should offer their forms.",
+        "operationId": "public_account_settings_auth_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Public Account Settings Auth Settings Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/oauth/providers": {
       "get": {
         "tags": [
@@ -5467,6 +5789,7 @@
           "authentication"
         ],
         "summary": "Oauth Login",
+        "description": "Start a social sign-in. Apps pass `app_redirect` (e.g. lcpgamecol://oauth) to get a\none-time code back instead of a web session; see POST /auth/oauth/exchange.",
         "operationId": "oauth_login_auth_oauth__provider__get",
         "parameters": [
           {
@@ -5476,6 +5799,23 @@
             "schema": {
               "type": "string",
               "title": "Provider"
+            }
+          },
+          {
+            "name": "app_redirect",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "App Redirect"
             }
           }
         ],
@@ -5525,6 +5865,118 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/oauth/exchange": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Exchange Oauth Code",
+        "description": "Finish a social sign-in started by an app: tokens, or a two-factor challenge.",
+        "operationId": "exchange_oauth_code_auth_oauth_exchange_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Exchange Oauth Code Auth Oauth Exchange Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/passkey/options": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Passkey Sign In Options",
+        "description": "Start a passkey sign-in: WebAuthn request options plus the `state` to send back.",
+        "operationId": "passkey_sign_in_options_auth_passkey_options_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Passkey Sign In Options Auth Passkey Options Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/passkey/verify": {
+      "post": {
+        "tags": [
+          "authentication"
+        ],
+        "summary": "Passkey Sign In",
+        "description": "Finish a passkey sign-in. A passkey already proves two factors, so no 2FA code follows.",
+        "operationId": "passkey_sign_in_auth_passkey_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeySignInBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Passkey Sign In Auth Passkey Verify Post"
+                }
               }
             }
           },
@@ -5786,6 +6238,34 @@
         "type": "object",
         "title": "AccessSettings"
       },
+      "AccountSettingsUpdate": {
+        "properties": {
+          "registration_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registration Enabled"
+          },
+          "sign_in_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sign In Enabled"
+          }
+        },
+        "type": "object",
+        "title": "AccountSettingsUpdate"
+      },
       "Achievement": {
         "properties": {
           "title": {
@@ -5954,6 +6434,39 @@
         ],
         "title": "AchievementType"
       },
+      "AddPasskeyBody": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "State"
+          },
+          "credential": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Credential"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "credential"
+        ],
+        "title": "AddPasskeyBody"
+      },
       "Body_import_games_admin_games_import_post": {
         "properties": {
           "file": {
@@ -6116,6 +6629,21 @@
           "enabled"
         ],
         "title": "DevBypassUpdate"
+      },
+      "ExchangeBody": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "ExchangeBody"
       },
       "FeedbackCreate": {
         "properties": {
@@ -8312,6 +8840,27 @@
         "type": "object",
         "title": "OwnProfileUpdate"
       },
+      "PasskeySignInBody": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "State"
+          },
+          "credential": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Credential"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "credential"
+        ],
+        "title": "PasskeySignInBody"
+      },
       "PasswordBody": {
         "properties": {
           "password": {
@@ -8455,6 +9004,48 @@
             "maxLength": 256,
             "minLength": 1,
             "title": "Password"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "female",
+                  "male",
+                  "non_binary",
+                  "other",
+                  "prefer_not_to_say"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date"
           }
         },
         "type": "object",

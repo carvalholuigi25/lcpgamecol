@@ -5,7 +5,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme, type Theme } from '@/theme';
 
+import { detailBadges, releaseBadge } from '../badges';
 import { formatRating, gameCoverUrl, type Game } from '../services';
+import { GameBadgeRow } from './GameBadges';
 
 export const GAME_ROW_HEIGHT = 96;
 
@@ -14,7 +16,11 @@ function GameListItemBase({ game }: { game: Game }) {
   const styles = makeStyles(theme);
   const cover = gameCoverUrl(game);
   const rating = formatRating(game.user_rating);
-  const subtitle = [game.genre, game.release_year || null].filter(Boolean).join(' · ');
+  const subtitle = [game.genre, game.release_year || null, game.developer_name || null]
+    .filter(Boolean)
+    .join(' · ');
+  const status = releaseBadge(game);
+  const badges = status ? [status, ...detailBadges(game)] : detailBadges(game);
 
   return (
     <Link href={{ pathname: '/games/[gameId]', params: { gameId: String(game.id) } }} asChild>
@@ -50,11 +56,7 @@ function GameListItemBase({ game }: { game: Game }) {
                   {subtitle}
                 </Text>
               ) : null}
-              {game.developer_name ? (
-                <Text style={styles.muted} numberOfLines={1}>
-                  {game.developer_name}
-                </Text>
-              ) : null}
+              <GameBadgeRow badges={badges} max={4} wrap={false} />
             </View>
             {rating ? (
               <View style={styles.badge}>

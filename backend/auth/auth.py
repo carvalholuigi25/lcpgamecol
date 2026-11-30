@@ -344,10 +344,19 @@ def authenticate(
 
 
 def register_user(
-    username: str, password: str, client_id: str | None = None
+    username: str,
+    password: str,
+    client_id: str | None = None,
+    profile: dict | None = None,
 ) -> Principal:
-    """Create a viewer account after checking the username and password policy."""
-    if not REGISTRATION_ENABLED:
+    """Create a viewer account after checking the username and password policy.
+
+    `profile` holds the optional details asked for on the register screen (email,
+    gender, birth_date); they are saved to user_profiles.
+    """
+    from backend.auth import account_settings  # account_settings imports this module
+
+    if not account_settings.registration_open():
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Registration is disabled.",
@@ -383,7 +392,7 @@ def register_user(
     if any(existing.lower() == username.lower() for existing in AUTH_USERS):
         raise taken
     try:
-        users.create_user(username, password, ROLE_VIEWER)
+        users.create_user(username, password, ROLE_VIEWER, profile)
     except users.UsernameTakenError:
         raise taken from None
     return Principal(username=username, role=ROLE_VIEWER)

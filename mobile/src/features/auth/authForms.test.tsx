@@ -49,8 +49,22 @@ describe('extractResetToken', () => {
 });
 
 describe('RegisterForm', () => {
-  const fill = async (username: string, password: string, confirm = password) => {
+  const pick = async (dropdown: string, option: string) => {
+    await fireEvent.press(screen.getByRole('button', { name: dropdown }));
+    await fireEvent.press(screen.getByRole('menuitem', { name: option }));
+  };
+
+  const fillDetails = async (year = '1990') => {
+    await fireEvent.changeText(screen.getByTestId('register-email'), 'newbie@example.com');
+    await pick('Gender', 'Non-binary');
+    await pick('Date of birth: Year', year);
+    await pick('Date of birth: Month', 'May');
+    await pick('Date of birth: Day', '17');
+  };
+
+  const fill = async (username: string, password: string, confirm = password, details = true) => {
     await fireEvent.changeText(screen.getByTestId('register-username'), username);
+    if (details) await fillDetails();
     await fireEvent.changeText(screen.getByTestId('register-password'), password);
     await fireEvent.changeText(screen.getByTestId('register-confirm'), confirm);
     await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
@@ -61,6 +75,26 @@ describe('RegisterForm', () => {
     await fill('-x', 'long enough pass 1', 'different');
     expect(screen.getByText(/Use 3 to 32 letters/)).toBeTruthy();
     expect(screen.getByText('The passwords do not match.')).toBeTruthy();
+    expect(requestSpy).not.toHaveBeenCalled();
+  });
+
+  it('asks for email, gender and date of birth', async () => {
+    await renderWithSession(<RegisterForm onNeedsSignIn={jest.fn()} />);
+    await fill('newbie', 'correct horse 42', undefined, false);
+    expect(screen.getByText('Enter your email address.')).toBeTruthy();
+    expect(screen.getByText('Choose an option.')).toBeTruthy();
+    expect(screen.getByText('Enter your date of birth.')).toBeTruthy();
+    expect(requestSpy).not.toHaveBeenCalled();
+  });
+
+  it('refuses people under the minimum age', async () => {
+    await renderWithSession(<RegisterForm onNeedsSignIn={jest.fn()} />);
+    await fireEvent.changeText(screen.getByTestId('register-username'), 'young');
+    await fillDetails(String(new Date().getFullYear() - 5));
+    await fireEvent.changeText(screen.getByTestId('register-password'), 'correct horse 42');
+    await fireEvent.changeText(screen.getByTestId('register-confirm'), 'correct horse 42');
+    await fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
+    expect(screen.getByText('You must be at least 13 years old to register.')).toBeTruthy();
     expect(requestSpy).not.toHaveBeenCalled();
   });
 
@@ -75,7 +109,13 @@ describe('RegisterForm', () => {
     await waitFor(() => expect(screen.getByText('signedIn')).toBeTruthy());
     expect(requestSpy).toHaveBeenNthCalledWith(1, '/auth/register', {
       method: 'POST',
-      json: { username: 'newbie', password: 'correct horse 42' },
+      json: {
+        username: 'newbie',
+        password: 'correct horse 42',
+        email: 'newbie@example.com',
+        gender: 'non_binary',
+        birth_date: '1990-05-17',
+      },
       auth: false,
     });
     expect(requestSpy).toHaveBeenNthCalledWith(2, '/auth/token', expect.anything());

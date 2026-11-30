@@ -15,15 +15,23 @@ const config: ExpoConfig = {
   owner: 'luiscardev29',
   ios: {
     supportsTablet: true,
+    // Passkeys on iOS need the server's domain (WEBAUTHN_RP_ID on the backend) linked to the
+    // app: set EXPO_PUBLIC_PASSKEY_DOMAIN and serve /.well-known/apple-app-site-association
+    // with a "webcredentials" entry for this app from that domain.
+    ...(process.env.EXPO_PUBLIC_PASSKEY_DOMAIN
+      ? { associatedDomains: [`webcredentials:${process.env.EXPO_PUBLIC_PASSKEY_DOMAIN}`] }
+      : {}),
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      // Logo tile navy (assets/logo.svg); shown behind the foreground if the image is missing.
+      backgroundColor: '#171333',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    package: 'com.luiscardev29.lcpgamecolwapp',
   },
   web: {
     bundler: 'metro',
@@ -46,6 +54,21 @@ const config: ExpoConfig = {
       },
     ],
     'expo-image',
+    // Google / Microsoft sign-in opens in an auth session (src/auth/oauth.ts).
+    'expo-web-browser',
+    [
+      'expo-build-properties',
+      {
+        android: {
+          compileSdkVersion: 37,
+          targetSdkVersion: 36,
+          buildToolsVersion: '37.0.0',
+        },
+        ios: {
+          deploymentTarget: '16.4',
+        },
+      },
+    ],
   ],
   // Over-the-air updates (expo-updates). Updates published for one app version only reach
   // builds of that same version. EXPO_PUBLIC_UPDATES_URL is the update server, e.g.

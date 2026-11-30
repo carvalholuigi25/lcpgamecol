@@ -1,6 +1,17 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="mobile/assets/logo-wordmark-dark.png" />
+    <img src="mobile/assets/logo-wordmark.png" alt="lcpgamecol: Game Shelf" width="540" />
+  </picture>
+</p>
+
 # LCP Game Collection
 
 A FastAPI application for managing and exploring a video game collection. It includes a SQLite-backed API, a browser-based games library and administrator dashboard, and optional IGDB integration for game searches and upcoming releases.
+
+A cross-platform mobile app (Android, iOS and the web) built with Expo lives in [`mobile/`](mobile/README.md).
+
+The logo is a game shelf: three game cartridges standing on a controller. Its sources are in [`mobile/scripts/logo/`](mobile/scripts/logo/), which generate the app icons, the splash image, the wordmarks and the website favicon ([`public/images/favicon.svg`](public/images/favicon.svg)).
 
 ## AI disclosure
 
