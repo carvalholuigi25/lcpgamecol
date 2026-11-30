@@ -4,6 +4,7 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SessionProvider, useSession } from '@/auth';
+import { NotificationsProvider } from '@/features/notifications';
 import { isAdmin } from '@/features/users';
 import { i18n } from '@/i18n';
 import { ThemeProvider, useTheme } from '@/theme';
@@ -28,6 +29,8 @@ function ThemedStack() {
       >
         {/* Splash: no header, fades into the tabs or the sign-in screen. */}
         <Stack.Screen name="index" options={{ headerShown: false, animation: 'fade' }} />
+        {/* Return address of Google / Microsoft sign-in (src/auth/oauth.ts); either state. */}
+        <Stack.Screen name="oauth" options={{ headerShown: false, animation: 'none' }} />
 
         {/* Signed out (once the stored session has been checked): only the auth screens. */}
         <Stack.Protected guard={!signedIn} redirectTo="/home">
@@ -43,6 +46,11 @@ function ThemedStack() {
           <Stack.Screen name="games/[gameId]" options={{ title: t('Game details') }} />
           <Stack.Screen name="user/index" options={{ title: t('Users') }} />
           <Stack.Screen name="user/[userId]" options={{ title: t('Profile') }} />
+          <Stack.Screen name="xp" options={{ title: t('Level and XP') }} />
+          <Stack.Screen name="achievements" options={{ title: t('Achievements') }} />
+          <Stack.Screen name="notifications" options={{ title: t('Notifications') }} />
+          <Stack.Screen name="feedback" options={{ title: t('Feedback') }} />
+          <Stack.Screen name="security" options={{ title: t('Security') }} />
 
           {/* Administrators only; the API enforces this too. */}
           <Stack.Protected guard={isAdmin(user)}>
@@ -63,7 +71,9 @@ export default function RootLayout() {
       <I18nextProvider i18n={i18n}>
         <ThemeProvider>
           <SessionProvider>
-            <ThemedStack />
+            <NotificationsProvider>
+              <ThemedStack />
+            </NotificationsProvider>
           </SessionProvider>
         </ThemeProvider>
       </I18nextProvider>

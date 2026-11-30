@@ -11,6 +11,7 @@ import {
   GameListActions,
   GameMediaGallery,
   GameReviews,
+  ReleaseCountdown,
   gameCoverUrl,
   toNameList,
   useGame,
@@ -70,10 +71,8 @@ function GameDetails({ game }: { game: Game }) {
     [t('Hours played'), game.hoursplayed ? String(game.hoursplayed) : null],
   ];
 
-  const links: [string, string | null | undefined][] = [
-    [t('Website'), game.website_url],
-    [t('Store'), game.store_url || game.store_urls?.[0]],
-  ];
+  // Store links show as "Buy now" buttons in the release countdown once the game is out.
+  const links: [string, string | null | undefined][] = [[t('Website'), game.website_url]];
 
   return (
     <ScrollView
@@ -112,6 +111,8 @@ function GameDetails({ game }: { game: Game }) {
 
       <View style={shared.container}>
         <GameListActions gameId={game.id} />
+
+        <ReleaseCountdown game={game} />
 
         {game.description ? <Text style={shared.body}>{game.description}</Text> : null}
 

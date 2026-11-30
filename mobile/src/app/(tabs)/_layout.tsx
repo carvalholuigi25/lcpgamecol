@@ -1,11 +1,13 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useTranslation } from 'react-i18next';
 
+import { useNotificationsBadge } from '@/features/notifications';
 import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const { unread } = useNotificationsBadge();
 
   return (
     <NativeTabs
@@ -27,6 +29,10 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Label>{t('Settings')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="gear" md="settings" />
+        {/* Unread notifications live under Settings → Notifications. */}
+        <NativeTabs.Trigger.Badge hidden={unread === 0}>
+          {unread > 99 ? '99+' : String(unread)}
+        </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
     </NativeTabs>
   );

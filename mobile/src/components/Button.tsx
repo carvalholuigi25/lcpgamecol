@@ -5,12 +5,13 @@ import { useTheme, type Theme } from '@/theme';
 type ButtonProps = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'link';
+  /** primary: filled; secondary: outlined; danger: outlined in the danger color; link: text. */
+  variant?: 'primary' | 'secondary' | 'danger' | 'link';
   loading?: boolean;
   disabled?: boolean;
 };
 
-/** Full-width primary action, or a plain text "link" button. */
+/** Full-width action (filled, outlined or danger), or a plain text "link" button. */
 export function Button({ label, onPress, variant = 'primary', loading, disabled }: ButtonProps) {
   const theme = useTheme();
   const styles = makeStyles(theme);
@@ -25,7 +26,7 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled 
       disabled={inactive}
       onPress={onPress}
       style={({ pressed }) => [
-        primary ? styles.primary : styles.link,
+        styles[variant],
         pressed && styles.pressed,
         inactive && styles.disabled,
       ]}
@@ -33,7 +34,7 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled 
       {loading ? (
         <ActivityIndicator color={primary ? theme.colors.onPrimary : theme.colors.primary} />
       ) : (
-        <Text style={primary ? styles.primaryText : styles.linkText}>{label}</Text>
+        <Text style={styles[`${variant}Text`]}>{label}</Text>
       )}
     </Pressable>
   );
@@ -49,10 +50,30 @@ function makeStyles({ colors, spacing, radius, typography }: Theme) {
       backgroundColor: colors.primary,
       paddingHorizontal: spacing.lg,
     },
+    secondary: {
+      minHeight: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      paddingHorizontal: spacing.lg,
+    },
+    danger: {
+      minHeight: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.danger,
+      paddingHorizontal: spacing.lg,
+    },
     link: { alignItems: 'center', paddingVertical: spacing.sm },
     pressed: { opacity: 0.8 },
     disabled: { opacity: 0.5 },
     primaryText: { ...typography.body, fontWeight: '600', color: colors.onPrimary },
+    secondaryText: { ...typography.body, fontWeight: '600', color: colors.primary },
+    dangerText: { ...typography.body, fontWeight: '600', color: colors.danger },
     linkText: { ...typography.label, color: colors.primary },
   });
 }

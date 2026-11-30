@@ -5,4 +5,5 @@ export { FormMessage } from './FormMessage';
 export { LoginForm } from './LoginForm';
 export { PasswordField } from './PasswordField';
 export { RegisterForm } from './RegisterForm';
+export { SocialSignIn } from './SocialSignIn';
 export { TwoFactorForm } from './TwoFactorForm';

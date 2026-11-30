@@ -5,7 +5,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useTheme, type Theme } from '@/theme';
 
+import { detailBadges, releaseBadge } from '../badges';
 import { formatRating, gameCoverUrl, type Game } from '../services';
+import { GameBadgePill, GameBadgeRow } from './GameBadges';
 
 /** Cover-first tile for the games grid; tapping it opens /games/[gameId]. */
 function GameCardBase({ game, width }: { game: Game; width: number }) {
@@ -14,6 +16,8 @@ function GameCardBase({ game, width }: { game: Game; width: number }) {
   const cover = gameCoverUrl(game);
   const rating = formatRating(game.user_rating);
   const meta = [game.release_year || null, game.genre].filter(Boolean).join(' · ');
+  const status = releaseBadge(game);
+  const badges = detailBadges(game);
 
   return (
     <Link href={{ pathname: '/games/[gameId]', params: { gameId: String(game.id) } }} asChild>
@@ -39,6 +43,11 @@ function GameCardBase({ game, width }: { game: Game; width: number }) {
               ) : (
                 <Text style={styles.initial}>{game.title.charAt(0).toUpperCase()}</Text>
               )}
+              {status ? (
+                <View style={styles.status}>
+                  <GameBadgePill badge={status} solid />
+                </View>
+              ) : null}
               {rating ? (
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>★ {rating}</Text>
@@ -53,6 +62,7 @@ function GameCardBase({ game, width }: { game: Game; width: number }) {
                 {meta}
               </Text>
             ) : null}
+            <GameBadgeRow badges={badges} max={3} />
           </View>
         )}
       </Pressable>
@@ -87,6 +97,7 @@ function makeStyles({ colors, spacing, radius, typography }: Theme) {
       backgroundColor: colors.background,
     },
     badgeText: { ...typography.caption, fontWeight: '700', color: colors.primary },
+    status: { position: 'absolute', top: spacing.xs, left: spacing.xs },
     title: { ...typography.label, fontWeight: '600', color: colors.text },
     meta: { ...typography.caption, color: colors.muted },
   });

@@ -34,6 +34,13 @@ function isChallenge(body: unknown): body is TwoFactorChallenge {
   );
 }
 
+/** Tokens are stored; a two-factor challenge is handed back for the second step. */
+async function finishLogin(body: TokenResponse | TwoFactorChallenge): Promise<LoginResult> {
+  if (isChallenge(body)) return { kind: 'twoFactor', challenge: body };
+  await storeTokens(body);
+  return { kind: 'signedIn' };
+}
+
 /** POST /auth/token (OAuth2 password form). Stores the tokens unless 2FA is required. */
 export async function login(username: string, password: string): Promise<LoginResult> {
   const body = await api.request<TokenResponse | TwoFactorChallenge>('/auth/token', {
@@ -41,9 +48,66 @@ export async function login(username: string, password: string): Promise<LoginRe
     form: { username: username.trim(), password },
     auth: false,
   });
-  if (isChallenge(body)) return { kind: 'twoFactor', challenge: body };
-  await storeTokens(body);
-  return { kind: 'signedIn' };
+  return finishLogin(body);
+}
+
+/** GET /auth/settings — whether sign-in and new registrations are open (admin switches). */
+export type AuthSettings = { registration_open: boolean; sign_in_enabled: boolean };
+
+export function fetchAuthSettings(signal?: AbortSignal): Promise<AuthSettings> {
+  return api.request<AuthSettings>('/auth/settings', {
+    method: 'GET',
+    auth: false,
+    ...(signal ? { signal } : {}),
+  });
+}
+
+/** GET /auth/oauth/providers — the social sign-ins configured on the server. */
+export type OAuthProvider = { id: string; name: string };
+
+export async function fetchOAuthProviders(signal?: AbortSignal): Promise<OAuthProvider[]> {
+  const body = await api.request<{ providers: OAuthProvider[] }>('/auth/oauth/providers', {
+    method: 'GET',
+    auth: false,
+    ...(signal ? { signal } : {}),
+  });
+  return body.providers;
+}
+
+/** Where the system browser starts a social sign-in that should come back to `appRedirect`. */
+export function oauthStartUrl(provider: string, appRedirect: string): string {
+  const query = new URLSearchParams({ app_redirect: appRedirect }).toString();
+  return `${api.baseUrl}/auth/oauth/${encodeURIComponent(provider)}?${query}`;
+}
+
+/** POST /auth/oauth/exchange — trade the one-time code from the redirect for tokens. */
+export async function exchangeOAuthCode(code: string): Promise<LoginResult> {
+  const body = await api.request<TokenResponse | TwoFactorChallenge>('/auth/oauth/exchange', {
+    method: 'POST',
+    json: { code },
+    auth: false,
+  });
+  return finishLogin(body);
+}
+
+/** WebAuthn options plus the server's `state` for the matching verify call. */
+export type PasskeyCeremony<T> = { state: string; options: T };
+
+/** POST /auth/passkey/options, the device prompt, then POST /auth/passkey/verify. */
+export async function loginWithPasskey(
+  getCredential: (options: Record<string, unknown>) => Promise<unknown>,
+): Promise<LoginResult> {
+  const { state, options } = await api.request<PasskeyCeremony<Record<string, unknown>>>(
+    '/auth/passkey/options',
+    { method: 'POST', auth: false },
+  );
+  const credential = await getCredential(options);
+  const body = await api.request<TokenResponse>('/auth/passkey/verify', {
+    method: 'POST',
+    json: { state, credential },
+    auth: false,
+  });
+  return finishLogin(body);
 }
 
 /** POST /auth/two-factor/verify — finish a 2FA sign-in with an app, email or recovery code. */
@@ -95,11 +159,34 @@ export async function logout(): Promise<void> {
   }
 }
 
+export type Gender = 'female' | 'male' | 'non_binary' | 'other' | 'prefer_not_to_say';
+
+export type Registration = {
+  username: string;
+  password: string;
+  email?: string;
+  gender?: Gender;
+  /** YYYY-MM-DD. */
+  birthDate?: string;
+};
+
 /** POST /auth/register — create a viewer account (no tokens; sign in afterwards). */
-export async function register(username: string, password: string): Promise<void> {
+export async function register({
+  username,
+  password,
+  email,
+  gender,
+  birthDate,
+}: Registration): Promise<void> {
   await api.request('/auth/register', {
     method: 'POST',
-    json: { username: username.trim(), password },
+    json: {
+      username: username.trim(),
+      password,
+      ...(email?.trim() ? { email: email.trim() } : {}),
+      ...(gender ? { gender } : {}),
+      ...(birthDate ? { birth_date: birthDate } : {}),
+    },
     auth: false,
   });
 }

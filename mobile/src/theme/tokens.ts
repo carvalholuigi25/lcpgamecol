@@ -1,6 +1,8 @@
 // Ported from the web theme variables in public/styles/scss/admin.scss
-// (body[data-theme="white"] and body[data-theme="dark"]). Seasonal palettes from
-// _seasonal_themes.scss come later.
+// (body[data-theme="white"], "dark", "glassmorphism", "cyber-retro") and the seasonal
+// and gaming palettes in public/styles/scss/_seasonal_themes.scss.
+
+import { Platform } from 'react-native';
 
 export type ColorScheme = 'light' | 'dark';
 
@@ -54,6 +56,283 @@ export const colors: Record<ColorScheme, ThemeColors> = {
   },
 };
 
+export type PaletteName =
+  | ColorScheme
+  | 'glassmorphism'
+  | 'cyberRetro'
+  | 'modernGaming'
+  | 'spring'
+  | 'summer'
+  | 'fall'
+  | 'winter'
+  | 'halloween'
+  | 'easter'
+  | 'christmas'
+  | 'newYearsEve';
+
+export type Palette = {
+  /** Status bar, keyboard and native controls follow this. */
+  scheme: ColorScheme;
+  colors: ThemeColors;
+  /** Translucent cards with a stronger outline (glass-style themes). */
+  glass?: boolean;
+  /** Monospace "pixel terminal" look for the retro theme. */
+  mono?: boolean;
+  /** Shown next to the theme name in the picker. */
+  emoji?: string;
+};
+
+type SeasonalColors = {
+  background: string;
+  ink: string;
+  muted: string;
+  line: string;
+  panel: string;
+  accent: string;
+  accent2: string;
+  onAccent: string;
+  soft: string;
+};
+
+/** A palette from _seasonal_themes.scss mapped onto the app's color roles. */
+function seasonal(scheme: ColorScheme, c: SeasonalColors, emoji: string): Palette {
+  return {
+    scheme,
+    emoji,
+    colors: {
+      background: c.background,
+      surface: c.panel,
+      text: c.ink,
+      muted: c.muted,
+      border: c.line,
+      primary: c.accent,
+      primarySoft: c.soft,
+      onPrimary: c.onAccent,
+      danger: scheme === 'dark' ? '#ff8a7a' : '#c2412d',
+      warning: c.accent2,
+    },
+  };
+}
+
+export const palettes: Record<PaletteName, Palette> = {
+  light: { scheme: 'light', colors: colors.light },
+  dark: { scheme: 'dark', colors: colors.dark },
+  glassmorphism: {
+    scheme: 'dark',
+    glass: true,
+    emoji: '🫧',
+    colors: {
+      background: '#112522',
+      surface: 'rgba(33, 63, 57, 0.58)',
+      text: '#f0f8f4',
+      muted: '#b1c8bf',
+      border: 'rgba(193, 225, 211, 0.28)',
+      primary: '#8bd0b0',
+      primarySoft: 'rgba(71, 128, 103, 0.32)',
+      onPrimary: '#112522',
+      danger: '#efa27d',
+      warning: '#e6c878',
+    },
+  },
+  cyberRetro: {
+    scheme: 'dark',
+    mono: true,
+    emoji: '👾',
+    colors: {
+      background: '#10151a',
+      surface: '#18242a',
+      text: '#e6fff5',
+      muted: '#9cd5c0',
+      border: '#2f6b64',
+      primary: '#3dfcd9',
+      primarySoft: 'rgba(61, 252, 217, 0.14)',
+      onPrimary: '#10151a',
+      danger: '#ff4fd8',
+      warning: '#ffdf4f',
+    },
+  },
+  modernGaming: {
+    scheme: 'dark',
+    glass: true,
+    emoji: '🎮',
+    colors: {
+      background: '#080f1d',
+      surface: 'rgba(17, 29, 49, 0.9)',
+      text: '#e7f2ff',
+      muted: '#a7bdd4',
+      border: 'rgba(68, 214, 255, 0.24)',
+      primary: '#44d6ff',
+      primarySoft: 'rgba(68, 214, 255, 0.16)',
+      onPrimary: '#07121e',
+      danger: '#ff6b8b',
+      warning: '#a879ff',
+    },
+  },
+  spring: seasonal(
+    'light',
+    {
+      background: '#f5fbf3',
+      ink: '#22352a',
+      muted: '#5d7766',
+      line: '#cfe3cf',
+      panel: '#ffffff',
+      accent: '#c23f78',
+      accent2: '#4f9a5e',
+      onAccent: '#ffffff',
+      soft: '#f8dfea',
+    },
+    '🌸',
+  ),
+  summer: seasonal(
+    'light',
+    {
+      background: '#fff8e7',
+      ink: '#2a2618',
+      muted: '#786944',
+      line: '#f0dcae',
+      panel: '#fffdf6',
+      accent: '#0b7f91',
+      accent2: '#e2730f',
+      onAccent: '#ffffff',
+      soft: '#d9f0f3',
+    },
+    '☀️',
+  ),
+  fall: seasonal(
+    'dark',
+    {
+      background: '#1e130c',
+      ink: '#f8ead9',
+      muted: '#cdb093',
+      line: 'rgba(240, 138, 60, 0.28)',
+      panel: '#32201a',
+      accent: '#f08a3c',
+      accent2: '#d9a521',
+      onAccent: '#1e130c',
+      soft: 'rgba(240, 138, 60, 0.18)',
+    },
+    '🍂',
+  ),
+  winter: seasonal(
+    'dark',
+    {
+      background: '#0d1a2c',
+      ink: '#eef6ff',
+      muted: '#a8bdd8',
+      line: 'rgba(143, 211, 255, 0.25)',
+      panel: '#162640',
+      accent: '#8fd3ff',
+      accent2: '#d6ecff',
+      onAccent: '#0d1a2c',
+      soft: 'rgba(143, 211, 255, 0.16)',
+    },
+    '❄️',
+  ),
+  halloween: seasonal(
+    'dark',
+    {
+      background: '#110a18',
+      ink: '#fbeee0',
+      muted: '#c3aec6',
+      line: 'rgba(255, 123, 28, 0.3)',
+      panel: '#201128',
+      accent: '#ff7b1c',
+      accent2: '#a66ef0',
+      onAccent: '#110a18',
+      soft: 'rgba(255, 123, 28, 0.18)',
+    },
+    '🎃',
+  ),
+  easter: seasonal(
+    'light',
+    {
+      background: '#fbf7ff',
+      ink: '#3a2f4b',
+      muted: '#776b89',
+      line: '#e6dcf5',
+      panel: '#ffffff',
+      accent: '#7556c9',
+      accent2: '#d9658f',
+      onAccent: '#ffffff',
+      soft: '#ece5fa',
+    },
+    '🐣',
+  ),
+  christmas: seasonal(
+    'dark',
+    {
+      background: '#0e1f16',
+      ink: '#fdf6ec',
+      muted: '#c3d3c6',
+      line: 'rgba(244, 211, 94, 0.25)',
+      panel: '#142e21',
+      accent: '#f25c66',
+      accent2: '#f4d35e',
+      onAccent: '#0e1f16',
+      soft: 'rgba(242, 92, 102, 0.18)',
+    },
+    '🎄',
+  ),
+  newYearsEve: seasonal(
+    'dark',
+    {
+      background: '#0b0b1a',
+      ink: '#fff8e8',
+      muted: '#c9c3d9',
+      line: 'rgba(242, 201, 76, 0.28)',
+      panel: '#17172e',
+      accent: '#f2c94c',
+      accent2: '#c084fc',
+      onAccent: '#0b0b1a',
+      soft: 'rgba(242, 201, 76, 0.16)',
+    },
+    '🎆',
+  ),
+};
+
+export const paletteNames = Object.keys(palettes) as PaletteName[];
+
+/** Easter Sunday (anonymous Gregorian algorithm), as in the web's preferences.js. */
+function easterSunday(year: number): Date {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(year, month - 1, day);
+}
+
+/**
+ * The palette for a date, same rules as the web: holidays first (the fortnight before
+ * Halloween, Holy Week to Easter Monday, 1–26 December, 27 December–1 January),
+ * otherwise the northern meteorological season.
+ */
+export function seasonalPaletteFor(date: Date): PaletteName {
+  const today = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const month = today.getMonth() + 1;
+  const day = today.getDate();
+  const daysFromEaster = Math.round(
+    (today.getTime() - easterSunday(today.getFullYear()).getTime()) / 86_400_000,
+  );
+  if ((month === 10 && day >= 17) || (month === 11 && day === 1)) return 'halloween';
+  if (month === 12 && day <= 26) return 'christmas';
+  if ((month === 12 && day >= 27) || (month === 1 && day === 1)) return 'newYearsEve';
+  if (daysFromEaster >= -7 && daysFromEaster <= 1) return 'easter';
+  if (month >= 3 && month <= 5) return 'spring';
+  if (month >= 6 && month <= 8) return 'summer';
+  if (month >= 9 && month <= 11) return 'fall';
+  return 'winter';
+}
+
 export const spacing = {
   xs: 4,
   sm: 8,
@@ -79,14 +358,43 @@ export const typography = {
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
 } as const;
 
-export type Theme = {
-  scheme: ColorScheme;
-  colors: ThemeColors;
-  spacing: typeof spacing;
-  radius: typeof radius;
-  typography: typeof typography;
+type Typography = {
+  [K in keyof typeof typography]: (typeof typography)[K] & { fontFamily?: string };
 };
 
-export function buildTheme(scheme: ColorScheme): Theme {
-  return { scheme, colors: colors[scheme], spacing, radius, typography };
+export type Theme = {
+  name: PaletteName;
+  scheme: ColorScheme;
+  colors: ThemeColors;
+  /** Translucent surfaces: draw cards with a visible outline. */
+  glass: boolean;
+  spacing: typeof spacing;
+  radius: typeof radius;
+  typography: Typography;
+};
+
+const MONO_FONT = Platform.select({ ios: 'Menlo', default: 'monospace' });
+
+function withFont(fontFamily: string): Typography {
+  return {
+    display: { ...typography.display, fontFamily },
+    title: { ...typography.title, fontFamily },
+    body: { ...typography.body, fontFamily },
+    label: { ...typography.label, fontFamily },
+    caption: { ...typography.caption, fontFamily },
+  };
+}
+
+/** Build a theme from a palette name ('light' and 'dark' are palettes too). */
+export function buildTheme(name: PaletteName): Theme {
+  const palette = palettes[name];
+  return {
+    name,
+    scheme: palette.scheme,
+    colors: palette.colors,
+    glass: !!palette.glass,
+    spacing,
+    radius,
+    typography: palette.mono ? withFont(MONO_FONT) : typography,
+  };
 }
