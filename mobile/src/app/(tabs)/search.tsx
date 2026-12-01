@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -12,14 +13,48 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useSession } from '@/auth';
-import { Button, Chip, makeStyles } from '@/components';
-import { GameListItem, useGamesList, type Game } from '@/features/games';
+import { Button, Chip, Dropdown, makeStyles } from '@/components';
+import {
+  GAME_GENRES,
+  GAME_PLATFORMS,
+  GAME_SORTS,
+  GameListItem,
+  hasFilters,
+  useGamesList,
+  type Game,
+  type GameFilters,
+  type SortOrder,
+} from '@/features/games';
 import { fetchAdminUsers, fetchLeaderboard, filterUsers, isAdmin, UserRow } from '@/features/users';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useRequest } from '@/hooks/useRequest';
 import { useTheme, type Theme } from '@/theme';
 
 type Scope = 'games' | 'people';
+/** 'default' uses the sort's natural direction. */
+type OrderChoice = 'default' | SortOrder;
+const ANY = 'any';
+const FIRST_YEAR = 1970;
+
+/** Release years offered by the filter, newest first (two years ahead for upcoming games). */
+function releaseYears(now = new Date()): string[] {
+  const last = now.getFullYear() + 2;
+  return Array.from({ length: last - FIRST_YEAR + 1 }, (_, i) => String(last - i));
+}
+
+/** Sort, direction and filters for the games scope. */
+type GameQuery = { sortIndex: number; order: OrderChoice; filters: GameFilters };
+const defaultQuery: GameQuery = { sortIndex: 0, order: 'default', filters: {} };
+
+function activeFilterCount({ sortIndex, order, filters }: GameQuery): number {
+  return (
+    (sortIndex !== 0 ? 1 : 0) +
+    (order !== 'default' ? 1 : 0) +
+    (filters.genre ? 1 : 0) +
+    (filters.platform ? 1 : 0) +
+    (filters.releaseYear ? 1 : 0)
+  );
+}
 
 /** One person in the results, whichever list (admin users / leaderboard) it came from. */
 type Person = {
@@ -44,6 +79,10 @@ export default function SearchScreen() {
   const [scope, setScope] = useState<Scope>('games');
   const [query, setQuery] = useState('');
   const search = useDebouncedValue(query.trim(), 350);
+  const [gameQuery, setGameQuery] = useState<GameQuery>(defaultQuery);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterCount = activeFilterCount(gameQuery);
+  const filtering = hasFilters(gameQuery.filters);
 
   return (
     <SafeAreaView style={shared.screen} edges={['top']}>
@@ -80,14 +119,39 @@ export default function SearchScreen() {
             onPress={() => setScope('people')}
             styles={shared}
           />
+          {scope === 'games' ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: filtersOpen }}
+              accessibilityLabel={t('Filters and sorting')}
+              onPress={() => setFiltersOpen((open) => !open)}
+              style={[shared.chip, styles.filterButton, filterCount > 0 && shared.chipSelected]}
+              testID="search-filters-toggle"
+            >
+              <Text style={[shared.chipText, filterCount > 0 && shared.chipTextSelected]}>
+                {filterCount > 0 ? t('Filters ({count})', { count: filterCount }) : t('Filters')}{' '}
+                {filtersOpen ? '▴' : '▾'}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
+        {scope === 'games' && filtersOpen ? (
+          <GameFiltersPanel value={gameQuery} onChange={setGameQuery} />
+        ) : null}
       </View>
 
       {scope === 'games' ? (
-        search ? (
-          <GameResults search={search} onClear={() => setQuery('')} />
+        search || filtering ? (
+          <GameResults
+            search={search}
+            query={gameQuery}
+            onClear={() => {
+              setQuery('');
+              setGameQuery(defaultQuery);
+            }}
+          />
         ) : (
-          <Hint text={t('Search your collection by title.')} />
+          <Hint text={t('Search your collection by title, or pick a genre, platform or year.')} />
         )
       ) : (
         <PeopleResults search={search} onClear={() => setQuery('')} />
@@ -96,14 +160,133 @@ export default function SearchScreen() {
   );
 }
 
-/** Mounted only for a non-empty query, so an empty box never loads the whole collection. */
-function GameResults({ search, onClear }: { search: string; onClear: () => void }) {
+/** Sort, direction, genre, platform and release year pickers for game results. */
+function GameFiltersPanel({
+  value,
+  onChange,
+}: {
+  value: GameQuery;
+  onChange: (next: GameQuery) => void;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const shared = makeStyles(theme);
   const styles = makeScreenStyles(theme);
+  const [years] = useState(releaseYears);
+  const setFilter = (patch: Partial<GameFilters>) =>
+    onChange({ ...value, filters: { ...value.filters, ...patch } });
+  const any = { value: ANY, label: t('Any') };
+
+  return (
+    <View style={styles.panel} testID="search-filters">
+      <View style={styles.panelRow}>
+        <Field label={t('Sort by')}>
+          <Dropdown
+            label={t('Sort by')}
+            value={String(value.sortIndex)}
+            options={GAME_SORTS.map((option, index) => ({
+              value: String(index),
+              label: t(option.label),
+            }))}
+            // A new sort starts from its natural direction.
+            onChange={(index) => onChange({ ...value, sortIndex: Number(index), order: 'default' })}
+          />
+        </Field>
+        <Field label={t('Order')}>
+          <Dropdown<OrderChoice>
+            label={t('Order')}
+            value={value.order}
+            options={[
+              { value: 'default', label: t('Default') },
+              { value: 'asc', label: `↑ ${t('Ascending')}` },
+              { value: 'desc', label: `↓ ${t('Descending')}` },
+            ]}
+            onChange={(order) => onChange({ ...value, order })}
+          />
+        </Field>
+      </View>
+      <View style={styles.panelRow}>
+        <Field label={t('Genre')}>
+          <Dropdown
+            label={t('Genre')}
+            value={value.filters.genre ?? ANY}
+            options={[
+              any,
+              ...GAME_GENRES.map((genre) => ({ value: genre.value, label: t(genre.label) })),
+            ]}
+            onChange={(genre) => setFilter({ genre: genre === ANY ? undefined : genre })}
+          />
+        </Field>
+        <Field label={t('Platform')}>
+          <Dropdown
+            label={t('Platform')}
+            value={value.filters.platform ?? ANY}
+            options={[
+              any,
+              ...GAME_PLATFORMS.map((platform) => ({ value: platform, label: platform })),
+            ]}
+            onChange={(platform) =>
+              setFilter({ platform: platform === ANY ? undefined : platform })
+            }
+          />
+        </Field>
+      </View>
+      <View style={styles.panelRow}>
+        <Field label={t('Release year')}>
+          <Dropdown
+            label={t('Release year')}
+            value={value.filters.releaseYear ? String(value.filters.releaseYear) : ANY}
+            options={[any, ...years.map((year) => ({ value: year, label: year }))]}
+            onChange={(year) => setFilter({ releaseYear: year === ANY ? undefined : Number(year) })}
+          />
+        </Field>
+        <View style={[styles.field, styles.resetField]}>
+          <Button
+            variant="link"
+            label={t('Reset')}
+            onPress={() => onChange(defaultQuery)}
+            disabled={activeFilterCount(value) === 0}
+          />
+        </View>
+      </View>
+      <Text style={shared.muted}>
+        {t('Filters apply to your library. Without a title they list every matching game.')}
+      </Text>
+    </View>
+  );
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  const styles = makeScreenStyles(useTheme());
+  return (
+    <View style={styles.field}>
+      <Text style={styles.fieldLabel}>{label}</Text>
+      {children}
+    </View>
+  );
+}
+
+/**
+ * Mounted only for a non-empty query or an active filter, so an empty box never loads the
+ * whole collection.
+ */
+function GameResults({
+  search,
+  query,
+  onClear,
+}: {
+  search: string;
+  query: GameQuery;
+  onClear: () => void;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const shared = makeStyles(theme);
+  const styles = makeScreenStyles(theme);
+  const sortOption = GAME_SORTS[query.sortIndex] ?? GAME_SORTS[0]!;
+  const order = query.order === 'default' ? sortOption.order : query.order;
   const { items, status, error, refreshing, loadingMore, hasMore, refresh, retry, loadMore } =
-    useGamesList({ search });
+    useGamesList({ search, sort: sortOption.sort, order, filters: query.filters });
 
   if (status === 'loading') return <Spinner />;
   if (status === 'error') {
@@ -126,9 +309,13 @@ function GameResults({ search, onClear }: { search: string; onClear: () => void 
       ListHeaderComponent={
         items.length ? (
           <Text style={[shared.muted, styles.count]}>
-            {hasMore
-              ? t('Results for “{query}”', { query: search })
-              : t('{count} results for “{query}”', { count: items.length, query: search })}
+            {search
+              ? hasMore
+                ? t('Results for “{query}”', { query: search })
+                : t('{count} results for “{query}”', { count: items.length, query: search })
+              : hasMore
+                ? t('Matching games')
+                : t('{count} matching games', { count: items.length })}
           </Text>
         ) : undefined
       }
@@ -145,7 +332,14 @@ function GameResults({ search, onClear }: { search: string; onClear: () => void 
         )
       }
       ListEmptyComponent={
-        <Empty text={t('No games match “{query}”', { query: search })} onClear={onClear} />
+        <Empty
+          text={
+            search
+              ? t('No games match “{query}”', { query: search })
+              : t('No games match these filters')
+          }
+          onClear={onClear}
+        />
       }
     />
   );
@@ -297,5 +491,18 @@ function makeScreenStyles({ colors, spacing, radius, typography }: Theme) {
       marginLeft: spacing.lg,
     },
     footer: { paddingVertical: spacing.xl },
+    filterButton: { marginLeft: 'auto' },
+    panel: {
+      gap: spacing.sm,
+      padding: spacing.md,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    panelRow: { flexDirection: 'row', gap: spacing.sm },
+    field: { flex: 1, minWidth: 0, gap: spacing.xs },
+    fieldLabel: { ...typography.caption, color: colors.muted },
+    resetField: { justifyContent: 'flex-end', alignItems: 'flex-start' },
   });
 }

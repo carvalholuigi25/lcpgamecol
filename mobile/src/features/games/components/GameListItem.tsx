@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Link } from 'expo-router';
+import { Link, type Href } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -11,7 +11,7 @@ import { GameBadgeRow } from './GameBadges';
 
 export const GAME_ROW_HEIGHT = 96;
 
-function GameListItemBase({ game }: { game: Game }) {
+function GameListItemBase({ game, href }: { game: Game; href?: Href }) {
   const theme = useTheme();
   const styles = makeStyles(theme);
   const cover = gameCoverUrl(game);
@@ -23,7 +23,10 @@ function GameListItemBase({ game }: { game: Game }) {
   const badges = status ? [status, ...detailBadges(game)] : detailBadges(game);
 
   return (
-    <Link href={{ pathname: '/games/[gameId]', params: { gameId: String(game.id) } }} asChild>
+    <Link
+      href={href ?? { pathname: '/games/[gameId]', params: { gameId: String(game.id) } }}
+      asChild
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={game.title}
@@ -70,7 +73,7 @@ function GameListItemBase({ game }: { game: Game }) {
   );
 }
 
-/** One row of the games list; tapping it opens /games/[gameId]. */
+/** One row of the games list; tapping it opens /games/[gameId] (or `href`). */
 export const GameListItem = memo(GameListItemBase);
 
 function makeStyles({ colors, spacing, radius, typography }: Theme) {

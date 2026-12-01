@@ -29,18 +29,47 @@ export function deviceTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 }
 
+/**
+ * Minutes `timeZone` is ahead of UTC at `date`, from the wall-clock time Intl shows there.
+ * Only needs the `timeZone` option (no `longOffset`, which Hermes may lack), and unlike
+ * `Date#getTimezoneOffset` it follows the given zone, not the one the JS engine started in.
+ */
+export function zoneOffsetMinutes(date: Date, timeZone: string): number | null {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      second: 'numeric',
+    }).formatToParts(date);
+    const get = (type: Intl.DateTimeFormatPartTypes) =>
+      Number(parts.find((part) => part.type === type)?.value);
+    // Some engines print midnight as 24 even with h23.
+    const hour = get('hour') % 24;
+    const wallClock = Date.UTC(
+      get('year'),
+      get('month') - 1,
+      get('day'),
+      hour,
+      get('minute'),
+      get('second'),
+    );
+    if (Number.isNaN(wallClock)) return null;
+    const exact = Math.floor(date.getTime() / 1000) * 1000;
+    return Math.round((wallClock - exact) / 60_000);
+  } catch {
+    return null; // unknown zone or no Intl time zone support
+  }
+}
+
 /** "UTC+01:00" for the given moment in the given zone. */
 export function utcOffsetLabel(date: Date, timeZone: string): string {
-  try {
-    const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
-      .formatToParts(date)
-      .find((p) => p.type === 'timeZoneName')?.value;
-    if (part)
-      return part.replace('GMT', 'UTC') === 'UTC' ? 'UTC+00:00' : part.replace('GMT', 'UTC');
-  } catch {
-    // Older Intl without longOffset: compute it from the device offset.
-  }
-  const minutes = -date.getTimezoneOffset();
+  // Last resort: the engine's own offset, which matches the device zone at app start.
+  const minutes = zoneOffsetMinutes(date, timeZone) ?? -date.getTimezoneOffset();
   const sign = minutes >= 0 ? '+' : '-';
   const abs = Math.abs(minutes);
   return `UTC${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;

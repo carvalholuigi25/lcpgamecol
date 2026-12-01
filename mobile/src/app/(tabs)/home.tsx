@@ -42,6 +42,9 @@ export default function HomeScreen() {
           <Link href="/games" asChild>
             <Chip label={t('Games')} styles={styles} />
           </Link>
+          <Link href="/releases" asChild>
+            <Chip label={t('Releases')} styles={styles} />
+          </Link>
           <Link href="/user" asChild>
             <Chip label={isAdmin(user) ? t('Users') : t('Community')} styles={styles} />
           </Link>
@@ -50,6 +53,9 @@ export default function HomeScreen() {
               <Chip label={t('Admin')} styles={styles} />
             </Link>
           ) : null}
+          <Link href="/about" asChild>
+            <Chip label={t('About the app')} styles={styles} />
+          </Link>
         </View>
       </ScrollView>
     </SafeAreaView>

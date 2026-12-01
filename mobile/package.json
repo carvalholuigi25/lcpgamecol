@@ -47,6 +47,8 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "android:apk": "node scripts/android/build-apk.mjs",
+    "android:sha256": "node scripts/android/sha256.mjs",
     "web": "expo start --web",
     "lint": "expo lint",
     "startdev": "expo start --dev-client",

@@ -41,3 +41,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local APK builds (scripts/android/build-apk.mjs)
+/build/

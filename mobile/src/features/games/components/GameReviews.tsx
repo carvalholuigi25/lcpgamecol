@@ -20,8 +20,43 @@ import {
 import { errorMessage } from '../services';
 import { ReportReview, ReviewReactions } from './ReviewActions';
 
-/** Rating summary, the signed-in user's own review editor, and everyone else's reviews. */
+/**
+ * The reviews section, collapsed by default behind a "Show reviews" button. Reviews are
+ * only fetched once shown, so opening a game does not load them.
+ */
 export function GameReviews({ gameId }: { gameId: number }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const shared = makeStyles(theme);
+  const styles = makeReviewStyles(theme);
+  const [shown, setShown] = useState(false);
+
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <Text style={shared.title} accessibilityRole="header">
+          {t('Reviews')}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: shown }}
+          onPress={() => setShown((value) => !value)}
+          hitSlop={8}
+          style={({ pressed }) => [styles.toggle, pressed && styles.togglePressed]}
+          testID="reviews-toggle"
+        >
+          <Text style={styles.toggleText}>
+            {shown ? `${t('Hide reviews')} ▴` : `${t('Show reviews')} ▾`}
+          </Text>
+        </Pressable>
+      </View>
+      {shown ? <ReviewsContent gameId={gameId} /> : null}
+    </View>
+  );
+}
+
+/** Rating summary, the signed-in user's own review editor, and everyone else's reviews. */
+function ReviewsContent({ gameId }: { gameId: number }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const shared = makeStyles(theme);
@@ -82,14 +117,7 @@ export function GameReviews({ gameId }: { gameId: number }) {
     );
   }
 
-  return (
-    <View style={styles.section}>
-      <Text style={[shared.title, styles.heading]} accessibilityRole="header">
-        {t('Reviews')}
-      </Text>
-      {content}
-    </View>
-  );
+  return <View style={styles.content}>{content}</View>;
 }
 
 async function removeReview(
@@ -306,7 +334,22 @@ function StarPicker({
 function makeReviewStyles({ colors, spacing, radius, typography }: Theme) {
   return StyleSheet.create({
     section: { gap: spacing.md, marginTop: spacing.lg },
-    heading: { marginBottom: -spacing.xs },
+    content: { gap: spacing.md },
+    sectionHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    toggle: {
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.primary,
+    },
+    togglePressed: { backgroundColor: colors.primarySoft },
+    toggleText: { ...typography.label, fontWeight: '600', color: colors.primary },
     spinner: { marginVertical: spacing.lg },
     message: { gap: spacing.sm, alignItems: 'flex-start' },
     card: {
