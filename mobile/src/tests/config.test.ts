@@ -13,19 +13,10 @@ describe('normalizeBaseUrl', () => {
     );
   });
 
-  it('points loopback addresses at the development computer on each platform', () => {
-    expect(normalizeBaseUrl('http://localhost:8000', 'android')).toBe('http://10.0.2.2:8000');
-    expect(normalizeBaseUrl('http://127.0.0.1:8000/', 'android')).toBe('http://10.0.2.2:8000');
-    expect(normalizeBaseUrl('https://LOCALHOST', 'android')).toBe('https://10.0.2.2');
-    expect(normalizeBaseUrl('http://[::1]:9000', 'android')).toBe('http://10.0.2.2:9000');
-    expect(normalizeBaseUrl('http://localhost:8000', 'ios')).toBe('http://127.0.0.1:8000');
-    expect(normalizeBaseUrl('http://localhost:8000', 'web')).toBe('http://localhost:8000');
-  });
-
-  it('does not mistake hosts that only start like localhost', () => {
-    expect(normalizeBaseUrl('http://localhost.example.com', 'android')).toBe(
-      'http://localhost.example.com',
-    );
+  it('keeps loopback addresses as given (adb reverse maps them on Android)', () => {
+    expect(normalizeBaseUrl('http://localhost:8000', 'android')).toBe('http://localhost:8000');
+    expect(normalizeBaseUrl('http://127.0.0.1:8000/', 'android')).toBe('http://127.0.0.1:8000');
+    expect(normalizeBaseUrl('http://localhost:8000', 'ios')).toBe('http://localhost:8000');
   });
 
   it('falls back to the development server when unset', () => {

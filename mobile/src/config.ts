@@ -14,18 +14,12 @@ export function devHost(os: string = Platform.OS): string {
   return os === 'android' ? '10.0.2.2' : os === 'ios' ? '127.0.0.1' : 'localhost';
 }
 
-const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '0.0.0.0', '[::1]']);
-
 export function normalizeBaseUrl(url: string | undefined, os: string = Platform.OS): string {
+  // An explicit address is used as is: with `adb reverse tcp:8000 tcp:8000` (npm run
+  // android-map-localhost) "localhost" reaches the computer from both the Android
+  // emulator and a USB-connected phone, so it must not be rewritten to 10.0.2.2.
   const value = (url ?? '').trim() || `http://${devHost(os)}:${DEFAULT_PORT}`;
-  // A loopback address in .env means "the computer running the API": point it to where
-  // this platform finds that computer. Real addresses (LAN IP, domain) are kept as is.
-  const match = /^(https?:\/\/)(\[[^\]]+\]|[^/:]+)(.*)$/i.exec(value);
-  const resolved =
-    match && LOOPBACK_HOSTS.has(match[2]!.toLowerCase())
-      ? `${match[1]}${devHost(os)}${match[3]}`
-      : value;
-  return resolved.replace(/\/+$/, '');
+  return value.replace(/\/+$/, '');
 }
 
 /**
