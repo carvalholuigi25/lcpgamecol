@@ -49,6 +49,7 @@
     "ios": "expo run:ios",
     "android:apk": "node scripts/android/build-apk.mjs",
     "android:sha256": "node scripts/android/sha256.mjs",
+    "android-map-localhost": "adb reverse --remove-all && adb reverse tcp:8000 tcp:8000 && adb reverse tcp:8001 tcp:8001",
     "web": "expo start --web",
     "lint": "expo lint",
     "startdev": "expo start --dev-client",

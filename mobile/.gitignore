@@ -44,3 +44,6 @@ yarn-error.*
 
 # Local APK builds (scripts/android/build-apk.mjs)
 /build/
+
+ssl/Certs/
+ssl/Keys/
