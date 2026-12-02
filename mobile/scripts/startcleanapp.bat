@@ -11,11 +11,25 @@ taskkill /f /im gradle.exe
 taskkill /f /im gradlew.exe
 taskkill /f /im node.exe
 
-cd "%userprofile%\mystuff\learning\python\projects\lcpgamecol\mobile"
+set "dirproj=%userprofile%\mystuff\learning\python\projects\lcpgamecol\mobile"
+cd "%dirproj%"
 
-REM cd android && ./gradlew cleanBuildCache && cd ..
-rmdir /s /q android/.gradle
-rmdir /s /q node_modules
+./gradlew clean
+REM ./gradlew clean assembleDebug --no-daemon
+
+rmdir /s /q "%userprofile%\.gradle\caches"
+rmdir /s /q "%dirproj%\android\.gradle"
+rmdir /s /q "%dirproj%\node_modules"
+rmdir /s /q "%userprofile%\.gradle"
+rmdir /s /q "%userprofile%\.cxx"
+
+REM https://docs.expo.dev/troubleshooting/clear-cache-windows/
+REM https://docs.expo.dev/troubleshooting/windows-long-paths/
+REM https://developer.android.com/studio/projects/configure-cmake?hl=pt-br
+REM https://github.com/expo/expo/issues/51861#issuecomment-6400953665
+@REM  set ANDROID_HOME=c:\andstudio
+set ANDROID_CMAKE_HOME=c:\andstudio\cmake
+set ANDROID_CMAKE_VERSION=4.2.1
 
 npm i
 npm cache clean --force
@@ -24,7 +38,11 @@ watchman watch-del-all
 adb reverse --remove-all
 adb reverse tcp:8000 tcp:8000
 adb reverse tcp:8001 tcp:8001
-npx expo install expo-dev-client
+
+if not exist "%dirproj%\node_modules\expo-dev-client" (
+    npx expo install expo-dev-client
+)
+
 npx expo prebuild --clean
 npx expo run:android
 

@@ -38,6 +38,7 @@ const config: ExpoConfig = {
     favicon: './assets/favicon.png',
   },
   plugins: [
+    './plugins/withShortWindowsCmakePaths',
     'expo-router',
     ['expo-localization', { supportedLocales: ['en', 'pt', 'de', 'fr', 'it', 'es', 'ja', 'hu'] }],
     'expo-secure-store',
