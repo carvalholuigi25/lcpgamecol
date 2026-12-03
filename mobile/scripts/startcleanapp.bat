@@ -14,6 +14,7 @@ taskkill /f /im node.exe
 set "dirproj=%userprofile%\mystuff\learning\python\projects\lcpgamecol\mobile"
 cd "%dirproj%"
 
+./gradlew stop
 ./gradlew clean
 REM ./gradlew clean assembleDebug --no-daemon
 
@@ -45,6 +46,8 @@ if not exist "%dirproj%\node_modules\expo-dev-client" (
 
 npx expo prebuild --clean
 npx expo run:android
+@REM  npx expo run:android --variant release
+@REM npx expo run:android --variant debug
 
 pause
 exit
