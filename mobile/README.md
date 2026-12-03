@@ -22,6 +22,14 @@ npm run check     # typecheck + lint + Jest (the CI job in .github/workflows/mob
 npm run format    # Prettier
 ```
 
+## Build a local Android APK
+
+On Windows, run `scripts\android\build-apk.bat` (or `npm run android:apk`) to build a
+release APK locally without EAS. The APK is copied to `build\lcpgamecol-1.0.0-release.apk`.
+Pass `--debug` for a debug APK, or `--clean` to regenerate the native Android project first.
+The build requires a JDK and Android SDK; a release build without a configured keystore is
+signed with the debug key and is intended for sideloading/testing, not Play Store submission.
+
 ## Layout
 
 | Path                  | What                                                                                     |

@@ -85,7 +85,7 @@ const config: ExpoConfig = {
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL,
     eas: {
-      projectId: process.env.PROJECT_ID,
+      projectId: process.env.PROJECT_ID ?? '911a6b41-a33f-47f9-9472-ab9e8cfda070',
     },
   },
 };
