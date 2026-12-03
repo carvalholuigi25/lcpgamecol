@@ -18,7 +18,7 @@
       "@hooks/*": ["./src/hooks/*"],
       "@utils/*": ["./src/utils/*"],
       "@i18n/*": ["./src/i18n/*"],
-      "@assets/*": ["./src/assets/*"],
+      "@assets/*": ["./src/assets/*", "./assets/*"],
       "@tests/*": ["./src/tests/*"]
     }
   },

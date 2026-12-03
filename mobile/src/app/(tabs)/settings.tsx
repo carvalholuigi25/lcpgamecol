@@ -98,6 +98,11 @@ export default function SettingsScreen() {
             description={t('Report a bug or suggest an idea')}
             onPress={() => router.push('/feedback')}
           />
+          <SectionLink
+            title={`ℹ️ ${t('About the app')}`}
+            description={t('Version, server and app information')}
+            onPress={() => router.push('/about')}
+          />
           {user ? (
             <SectionLink
               title={`👤 ${t('View my profile')}`}

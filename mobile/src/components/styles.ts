@@ -12,7 +12,6 @@ export function makeStyles({ colors, spacing, radius, typography, glass }: Theme
     },
     containerHome: {
       padding: spacing.lg,
-      gap: spacing.md,
       flex: 1,
       flexDirection: 'column',
       alignItems: 'center',
@@ -29,8 +28,17 @@ export function makeStyles({ colors, spacing, radius, typography, glass }: Theme
     title: { ...typography.title, color: colors.text },
     body: { ...typography.body, color: colors.text },
     muted: { ...typography.caption, color: colors.muted },
+    brand: { alignItems: 'center', gap: spacing.sm },
+    logo: { width: 128, height: 128, marginBottom: spacing.md },
     label: { ...typography.label, color: colors.text, marginTop: spacing.md },
     row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+    rowHome: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+      gap: spacing.sm,
+      marginTop: spacing.md,
+    },
     /** Panel on top of the page; glass themes get a brighter outline. */
     card: {
       padding: spacing.lg,

@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { Button, Loading, makeStyles } from '@/components';
-import { ProgressBar, RankBadge, fetchMyXp, rankEmoji } from '@/features/progress';
+import { ProgressBar, RankBadge, fetchMyXp, rankEmoji, type Rank } from '@/features/progress';
 import { fetchLeaderboard } from '@/features/users';
 import { useSession } from '@/auth';
 import { useRequest } from '@/hooks/useRequest';
@@ -124,32 +125,7 @@ export default function XpScreen() {
       </View>
 
       <Text style={styles.title}>{t('Ranks')}</Text>
-      <View style={[styles.card, styles.row, { gap: theme.spacing.md }]}>
-        {me.ranks.map((rank) => {
-          const reached = me.level >= rank.level;
-          const current = rank.key === me.rank_key;
-          return (
-            <View
-              key={rank.key}
-              style={{ alignItems: 'center', width: 72, opacity: reached ? 1 : 0.45 }}
-              accessible
-              accessibilityLabel={`${t(rank.name)}, ${t('level {level}', { level: rank.level })}${current ? `, ${t('your rank')}` : ''}`}
-            >
-              <Text style={{ fontSize: current ? 34 : 26 }}>{rankEmoji[rank.key] ?? '⭐'}</Text>
-              <Text
-                style={[
-                  styles.muted,
-                  current && { color: theme.colors.primary, fontWeight: '700' },
-                ]}
-                numberOfLines={1}
-              >
-                {t(rank.name)}
-              </Text>
-              <Text style={styles.muted}>Lv {rank.level}</Text>
-            </View>
-          );
-        })}
-      </View>
+      <RanksGrid ranks={me.ranks} level={me.level} currentKey={me.rank_key} />
 
       <Text style={styles.title}>{t('Leaderboard')}</Text>
       <View style={[styles.card, { gap: theme.spacing.sm }]}>
@@ -183,5 +159,91 @@ export default function XpScreen() {
         <Button variant="link" label={t('See everyone')} onPress={() => router.push('/user')} />
       </View>
     </ScrollView>
+  );
+}
+
+/** Narrowest rank cell; the grid fits as many columns as it can (3–6) and shares the rest. */
+const RANK_CELL_MIN = 84;
+const RANK_EMOJI_BOX = 40;
+
+/**
+ * Every rank in an even grid: equal columns that fill the card, a fixed emoji box so the
+ * larger current-rank emoji does not push its row out of line, and names that may wrap.
+ */
+function RanksGrid({
+  ranks,
+  level,
+  currentKey,
+}: {
+  ranks: Rank[];
+  level: number;
+  currentKey: string;
+}) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const styles = makeStyles(theme);
+  const { spacing, radius, colors } = theme;
+  const [width, setWidth] = useState(0);
+  const columns = Math.min(6, Math.max(3, Math.floor(width / RANK_CELL_MIN)));
+  // Floor so rounding never pushes the last column onto a new row.
+  const cellWidth = width ? Math.floor(width / columns) : 0;
+
+  return (
+    <View style={[styles.card, { paddingHorizontal: spacing.sm }]}>
+      <View
+        style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.sm }}
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      >
+        {cellWidth
+          ? ranks.map((rank) => {
+              const reached = level >= rank.level;
+              const current = rank.key === currentKey;
+              return (
+                <View
+                  key={rank.key}
+                  style={{ width: cellWidth, padding: spacing.xs }}
+                  accessible
+                  accessibilityLabel={`${t(rank.name)}, ${t('level {level}', { level: rank.level })}${current ? `, ${t('your rank')}` : ''}`}
+                >
+                  <View
+                    style={{
+                      alignItems: 'center',
+                      gap: 2,
+                      paddingVertical: spacing.sm,
+                      paddingHorizontal: spacing.xs,
+                      borderRadius: radius.md,
+                      opacity: reached ? 1 : 0.45,
+                      ...(current ? { backgroundColor: colors.primarySoft } : {}),
+                    }}
+                  >
+                    <View
+                      style={{
+                        height: RANK_EMOJI_BOX,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Text style={{ fontSize: current ? 32 : 26 }}>
+                        {rankEmoji[rank.key] ?? '⭐'}
+                      </Text>
+                    </View>
+                    <Text
+                      style={[
+                        styles.muted,
+                        { textAlign: 'center' },
+                        current && { color: colors.primary, fontWeight: '700' },
+                      ]}
+                      numberOfLines={2}
+                    >
+                      {t(rank.name)}
+                    </Text>
+                    <Text style={styles.muted}>Lv {rank.level}</Text>
+                  </View>
+                </View>
+              );
+            })
+          : null}
+      </View>
+    </View>
   );
 }

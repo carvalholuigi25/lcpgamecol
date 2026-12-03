@@ -44,6 +44,8 @@ function ThemedStack() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
           <Stack.Screen name="games/index" options={{ title: t('Games') }} />
           <Stack.Screen name="games/[gameId]" options={{ title: t('Game details') }} />
+          <Stack.Screen name="releases/index" options={{ title: t('Releases') }} />
+          <Stack.Screen name="releases/[igdbId]" options={{ title: t('Release details') }} />
           <Stack.Screen name="user/index" options={{ title: t('Users') }} />
           <Stack.Screen name="user/[userId]" options={{ title: t('Profile') }} />
           <Stack.Screen name="xp" options={{ title: t('Level and XP') }} />
@@ -51,6 +53,7 @@ function ThemedStack() {
           <Stack.Screen name="notifications" options={{ title: t('Notifications') }} />
           <Stack.Screen name="feedback" options={{ title: t('Feedback') }} />
           <Stack.Screen name="security" options={{ title: t('Security') }} />
+          <Stack.Screen name="about" options={{ title: t('About the app') }} />
 
           {/* Administrators only; the API enforces this too. */}
           <Stack.Protected guard={isAdmin(user)}>

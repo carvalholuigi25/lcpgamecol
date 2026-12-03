@@ -1,6 +1,6 @@
 import { parseOAuthReturn } from '@/auth/oauth';
 import { ageOn, toIsoDate } from '@/components/DateField';
-import { utcOffsetLabel } from '@/features/clock/clock';
+import { utcOffsetLabel, zoneOffsetMinutes } from '@/features/clock/clock';
 import { detailBadges, pageWindow, releaseBadge, type Game } from '@/features/games';
 import { appRouteFor } from '@/features/notifications/services';
 import { qrImageUri } from '@/features/security/services';
@@ -149,6 +149,25 @@ describe('clock', () => {
   it('labels the UTC offset', () => {
     expect(utcOffsetLabel(new Date(Date.UTC(2026, 0, 1)), 'UTC')).toBe('UTC+00:00');
     expect(utcOffsetLabel(new Date(Date.UTC(2026, 6, 1)), 'Europe/Lisbon')).toBe('UTC+01:00');
+  });
+
+  it('follows the shown zone, not the device one, including half hours and DST', () => {
+    const winter = new Date(Date.UTC(2026, 0, 15, 12, 0, 30));
+    const summer = new Date(Date.UTC(2026, 6, 15, 23, 59, 59));
+    expect(utcOffsetLabel(winter, 'Asia/Kolkata')).toBe('UTC+05:30');
+    expect(utcOffsetLabel(winter, 'America/St_Johns')).toBe('UTC-03:30');
+    expect(utcOffsetLabel(summer, 'America/St_Johns')).toBe('UTC-02:30');
+    expect(utcOffsetLabel(winter, 'America/New_York')).toBe('UTC-05:00');
+    expect(utcOffsetLabel(summer, 'America/New_York')).toBe('UTC-04:00');
+    expect(utcOffsetLabel(summer, 'Asia/Tokyo')).toBe('UTC+09:00');
+    // Midnight in the zone (an engine may print it as hour 24).
+    expect(utcOffsetLabel(new Date(Date.UTC(2026, 0, 1, 15)), 'Asia/Tokyo')).toBe('UTC+09:00');
+  });
+
+  it('falls back to the device offset for an unknown zone', () => {
+    const date = new Date(Date.UTC(2026, 0, 1));
+    expect(zoneOffsetMinutes(date, 'Not/AZone')).toBeNull();
+    expect(utcOffsetLabel(date, 'Not/AZone')).toMatch(/^UTC[+-]\d{2}:\d{2}$/);
   });
 });
 

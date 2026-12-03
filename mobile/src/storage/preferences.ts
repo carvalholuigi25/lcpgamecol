@@ -4,7 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 // the app, and its synchronous API lets providers read the saved value on first render.
 // Keys may only use letters, numbers, ".", "-" and "_".
 
-export type PreferenceKey = 'theme' | 'gamesListMode' | 'language';
+export type PreferenceKey = 'theme' | 'gamesListMode' | 'releasesListMode' | 'language';
 
 const prefix = 'pref.';
 
