@@ -36,6 +36,8 @@
     "mobile:android-map-localhost": "npm --prefix mobile run android-map-localhost",
     "mobile:all": "conc \"npm:startw\" \"npm:mobile:android-map-localhost\" \"npm:mobile\"",
     "mobile:allhs": "conc \"npm:startwhttps\" \"npm:mobile:android-map-localhost\" \"npm:mobile\"",
+    "mobile:android:scr": "cd mobile/scripts && startandroid.bat",
+    "mobile:android:scrsh": "cd mobile/scripts && ./startandroid.sh",
     "db:make": "python -m backend.database.migrate make",
     "db:migrate": "python -m backend.database.migrate migrate",
     "db:check": "python -m backend.database.migrate check",
