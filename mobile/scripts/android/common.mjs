@@ -15,7 +15,16 @@ export const IS_WINDOWS = process.platform === 'win32';
  * Without ANDROID_KEYSTORE_PATH the scripts use the Android debug keystore.
  */
 export function releaseKeystore() {
-  loadEnvFile(path.join(MOBILE_DIR, '.env.local'));
+  loadEnvFile(
+    path.join(
+      MOBILE_DIR,
+      process.env.NODE_ENV === 'production'
+        ? '.env.production'
+        : process.env.NODE_ENV === 'preview'
+          ? '.env.preview'
+          : '.env.local',
+    ),
+  );
   const file = process.env.ANDROID_KEYSTORE_PATH?.trim();
   if (!file) return null;
   const storeFile = path.resolve(MOBILE_DIR, file);

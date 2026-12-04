@@ -46,7 +46,7 @@ if (clean || !existsSync(path.join(ANDROID_DIR, 'gradlew'))) {
 //    signing properties (as Android Studio does), so the generated build.gradle stays as is.
 //    They go through ORG_GRADLE_PROJECT_* variables, keeping the passwords off the command line.
 const env = { ...process.env, NODE_ENV: 'production' };
-const keystore = variant === 'release' ? (releaseKeystore() ?? debugKeystore()) : null;
+const keystore = variant === 'release' ? releaseKeystore() : debugKeystore();
 if (variant === 'release' && !keystore) {
   fail(
     'No signing keystore found. Configure a release keystore or create an Android debug keystore.',
