@@ -108,7 +108,8 @@ for %%P in (%REVERSE_PORTS%) do (
 )
 
 if not defined API_URL (
-    if "%HTTPS%"=="1" (set "API_URL=https://localhost:%API_PORT%") else (set "API_URL=http://localhost:%API_PORT%")
+    set "MYHOSTNAME=localhost"
+    if "%HTTPS%"=="1" (set "API_URL=https://%MYHOSTNAME%:%API_PORT%") else (set "API_URL=http://%MYHOSTNAME%:%API_PORT%")
 )
 REM A variable set here wins over mobile\.env and mobile\.env.local
 set "EXPO_PUBLIC_API_URL=%API_URL%"

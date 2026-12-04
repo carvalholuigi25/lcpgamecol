@@ -7,11 +7,13 @@ const DEFAULT_PORT = 8000;
 
 /**
  * How this platform reaches the computer running the API in development: the Android
- * emulator sees it as 10.0.2.2 ("localhost" there is the emulator itself); the iOS
+ * emulator sees it as 10.0.2.2 ("localhost") there is the emulator itself or "0.0.0.0" to use it in android physical devices); the iOS
  * simulator and the web share the computer's own loopback.
  */
+
 export function devHost(os: string = Platform.OS): string {
-  return os === 'android' ? '10.0.2.2' : os === 'ios' ? '127.0.0.1' : 'localhost';
+  const iplocalorprod = process.env.RELEASE_CHANNEL === 'production' ? '0.0.0.0' : '10.0.2.2';
+  return os === 'android' ? iplocalorprod : os === 'ios' ? '127.0.0.1' : 'localhost';
 }
 
 export function normalizeBaseUrl(url: string | undefined, os: string = Platform.OS): string {
