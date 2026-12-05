@@ -19,6 +19,7 @@ import path from 'node:path';
 import {
   ANDROID_DIR,
   appVersion,
+  debugKeystore,
   fail,
   IS_WINDOWS,
   MOBILE_DIR,
@@ -45,8 +46,18 @@ if (clean || !existsSync(path.join(ANDROID_DIR, 'gradlew'))) {
 //    signing properties (as Android Studio does), so the generated build.gradle stays as is.
 //    They go through ORG_GRADLE_PROJECT_* variables, keeping the passwords off the command line.
 const env = { ...process.env, NODE_ENV: 'production' };
-const keystore = variant === 'release' ? releaseKeystore() : null;
+const keystore = variant === 'release' ? releaseKeystore() : debugKeystore();
+if (variant === 'release' && !keystore) {
+  fail(
+    'No signing keystore found. Configure a release keystore or create an Android debug keystore.',
+  );
+}
 if (keystore) {
+  // The generated app/build.gradle reads these project properties for its release signing config.
+  env.ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_FILE = keystore.storeFile;
+  env.ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_PASSWORD = keystore.storePassword;
+  env.ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_ALIAS = keystore.alias;
+  env.ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD = keystore.keyPassword;
   env['ORG_GRADLE_PROJECT_android.injected.signing.store.file'] = keystore.storeFile;
   env['ORG_GRADLE_PROJECT_android.injected.signing.store.password'] = keystore.storePassword;
   env['ORG_GRADLE_PROJECT_android.injected.signing.key.alias'] = keystore.alias;
@@ -55,7 +66,9 @@ if (keystore) {
 const task = variant === 'release' ? 'assembleRelease' : 'assembleDebug';
 step(
   `Building the ${variant} APK (gradlew ${task})` +
-    (variant === 'release' ? `, signed with the ${keystore ? 'release' : 'DEBUG'} key` : ''),
+    (variant === 'release'
+      ? `, signed with the ${keystore?.kind === 'release' ? 'release' : 'DEBUG'} key`
+      : ''),
 );
 // Absolute path: cmd.exe skips the current folder when NoDefaultCurrentDirectoryInExePath
 // is set. Quoted because the shell joins the command line as is.
