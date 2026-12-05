@@ -14,17 +14,22 @@ export const IS_WINDOWS = process.platform === 'win32';
  *   ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
  * Without ANDROID_KEYSTORE_PATH the scripts use the Android debug keystore.
  */
+
+export function getActualEnvNode() {
+  return process.env.NODE_ENV === 'production' || process.env.RELEASE_CHANNEL === 'production'
+    ? '.env.production'
+    : process.env.NODE_ENV === 'preview' || process.env.RELEASE_CHANNEL === 'preview'
+      ? '.env.preview'
+      : process.env.NODE_ENV === 'development' || process.env.RELEASE_CHANNEL === 'development'
+        ? '.env.development'
+        : process.env.NODE_ENV === 'local' || process.env.RELEASE_CHANNEL === 'local'
+          ? '.env.local'
+          : '.env';
+}
+
 export function releaseKeystore() {
-  loadEnvFile(
-    path.join(
-      MOBILE_DIR,
-      process.env.NODE_ENV === 'production'
-        ? '.env.production'
-        : process.env.NODE_ENV === 'preview'
-          ? '.env.preview'
-          : '.env.local',
-    ),
-  );
+  const envpth = getActualEnvNode();
+  loadEnvFile(path.join(MOBILE_DIR, envpth));
   const file = process.env.ANDROID_KEYSTORE_PATH?.trim();
   if (!file) return null;
   const storeFile = path.resolve(MOBILE_DIR, file);
