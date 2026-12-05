@@ -42,6 +42,7 @@ const config: ExpoConfig = {
     'expo-router',
     ['expo-localization', { supportedLocales: ['en', 'pt', 'de', 'fr', 'it', 'es', 'ja', 'hu'] }],
     'expo-secure-store',
+    'expo-sqlite',
     // Native splash shown before JS loads; matches the in-app splash (src/app/index.tsx)
     // and the theme background tokens (src/theme/tokens.ts).
     [

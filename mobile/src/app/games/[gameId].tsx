@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { Chip, Loading, makeStyles } from '@/components';
-import { GameDetailsView, GameListActions, GameReviews, useGame } from '@/features/games';
+import {
+  GameDetailsView,
+  GameListActions,
+  GameReviews,
+  OfflineNotice,
+  useGame,
+} from '@/features/games';
 import { useTheme } from '@/theme';
 
 export default function GameDetailsScreen() {
@@ -11,7 +17,7 @@ export default function GameDetailsScreen() {
   const theme = useTheme();
   const styles = makeStyles(theme);
   const { gameId } = useLocalSearchParams<{ gameId: string }>();
-  const { game, loading, error, notFound, retry } = useGame(gameId);
+  const { game, loading, error, notFound, fromCache, retry } = useGame(gameId);
 
   if (loading) return <Loading label={t('Loading…')} />;
 
@@ -30,6 +36,7 @@ export default function GameDetailsScreen() {
   return (
     <>
       <Stack.Screen options={{ title: game.title }} />
+      {fromCache ? <OfflineNotice /> : null}
       <GameDetailsView game={game} actions={<GameListActions gameId={game.id} />}>
         <GameReviews gameId={game.id} />
       </GameDetailsView>

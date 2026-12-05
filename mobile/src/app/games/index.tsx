@@ -17,6 +17,7 @@ import {
   GAME_SORTS,
   GameCard,
   GameListItem,
+  OfflineNotice,
   Pagination,
   useGamesList,
   useGamesPage,
@@ -201,6 +202,7 @@ function InfiniteGames({ query, layout, width, onClearSearch }: ViewProps) {
     refreshing,
     loadingMore,
     hasMore,
+    fromCache,
     refresh,
     retry,
     loadMore,
@@ -234,9 +236,15 @@ function InfiniteGames({ query, layout, width, onClearSearch }: ViewProps) {
       items={items}
       layout={layout}
       width={width}
-      header={countLabel ? <Text style={[shared.muted, styles.count]}>{countLabel}</Text> : null}
+      header={
+        <>
+          {fromCache ? <OfflineNotice error={error} /> : null}
+          {countLabel ? <Text style={[shared.muted, styles.count]}>{countLabel}</Text> : null}
+        </>
+      }
       footer={footer}
       refreshing={refreshing}
+      fromCache={fromCache}
       onRefresh={refresh}
       onEndReached={loadMore}
       search={query.search}
@@ -288,7 +296,12 @@ function PagedGames({
       items={games.items}
       layout={layout}
       width={width}
-      header={countLabel ? <Text style={[shared.muted, styles.count]}>{countLabel}</Text> : null}
+      header={
+        <>
+          {games.fromCache ? <OfflineNotice error={games.error} /> : null}
+          {countLabel ? <Text style={[shared.muted, styles.count]}>{countLabel}</Text> : null}
+        </>
+      }
       footer={
         showBar ? (
           <Pagination
@@ -303,6 +316,7 @@ function PagedGames({
         )
       }
       refreshing={games.refreshing}
+      fromCache={games.fromCache}
       onRefresh={games.refresh}
       search={query.search}
       onClearSearch={onClearSearch}
@@ -347,6 +361,7 @@ function GamesListView({
   header,
   footer,
   refreshing,
+  fromCache,
   onRefresh,
   onEndReached,
   search,
@@ -359,6 +374,7 @@ function GamesListView({
   header: ReactNode;
   footer: ReactNode;
   refreshing: boolean;
+  fromCache: boolean;
   onRefresh: () => void;
   onEndReached?: () => void;
   search: string;
@@ -393,11 +409,15 @@ function GamesListView({
     refreshing,
     onRefresh,
     // The grid's content container is padded already; list rows run edge to edge.
-    ListHeaderComponent: header ? (
-      <View style={layout === 'list' ? { paddingHorizontal: gutter, paddingTop: gap } : undefined}>
-        {header}
-      </View>
-    ) : undefined,
+    ListHeaderComponent:
+      header || fromCache ? (
+        <View
+          style={layout === 'list' ? { paddingHorizontal: gutter, paddingTop: gap } : undefined}
+        >
+          {fromCache ? <OfflineNotice /> : null}
+          {header}
+        </View>
+      ) : undefined,
     ListFooterComponent: <>{footer}</>,
     ListEmptyComponent: (
       <View style={[shared.centered, { paddingTop: theme.spacing.xxl * 2 }]}>

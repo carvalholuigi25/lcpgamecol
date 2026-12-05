@@ -1089,6 +1089,8 @@
   "Search your collection by title.": "タイトルでコレクションを検索します。",
   "Clear search": "検索をクリア",
   "Could not load games.": "ゲームを読み込めませんでした。",
+  "Showing saved games from this device.": "このデバイスに保存されたゲームを表示しています。",
+  "Could not refresh: {error}": "更新できませんでした: {error}",
   "Could not load users.": "ユーザーを読み込めませんでした。",
   "Level {level} · {rank}": "レベル {level} · {rank}",
   "No games match “{query}”": "「{query}」に一致するゲームはありません",

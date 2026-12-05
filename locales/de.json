@@ -1088,6 +1088,8 @@
   "Search your collection by title.": "Durchsuche deine Sammlung nach Titel.",
   "Clear search": "Suche löschen",
   "Could not load games.": "Spiele konnten nicht geladen werden.",
+  "Showing saved games from this device.": "Gespeicherte Spiele von diesem Gerät werden angezeigt.",
+  "Could not refresh: {error}": "Aktualisierung nicht möglich: {error}",
   "Could not load users.": "Benutzer konnten nicht geladen werden.",
   "Level {level} · {rank}": "Level {level} · {rank}",
   "No games match “{query}”": "Keine Spiele für „{query}“",

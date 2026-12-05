@@ -1089,6 +1089,8 @@
   "Search your collection by title.": "Keress a gyűjteményedben cím szerint.",
   "Clear search": "Keresés törlése",
   "Could not load games.": "Nem sikerült betölteni a játékokat.",
+  "Showing saved games from this device.": "Az eszközön mentett játékok megjelenítése.",
+  "Could not refresh: {error}": "Nem sikerült frissíteni: {error}",
   "Could not load users.": "Nem sikerült betölteni a felhasználókat.",
   "Level {level} · {rank}": "{level}. szint · {rank}",
   "No games match “{query}”": "Nincs a(z) „{query}” keresésnek megfelelő játék",

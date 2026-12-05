@@ -1089,6 +1089,8 @@
   "Search your collection by title.": "Busca en tu colección por título.",
   "Clear search": "Borrar búsqueda",
   "Could not load games.": "No se pudieron cargar los juegos.",
+  "Showing saved games from this device.": "Se muestran los juegos guardados en este dispositivo.",
+  "Could not refresh: {error}": "No se pudo actualizar: {error}",
   "Could not load users.": "No se pudieron cargar los usuarios.",
   "Level {level} · {rank}": "Nivel {level} · {rank}",
   "No games match “{query}”": "Ningún juego coincide con “{query}”",

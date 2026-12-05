@@ -1,5 +1,7 @@
 import { useInfiniteList, type ListPage } from '@/hooks/useInfiniteList';
+import { NetworkError } from '@/api';
 
+import { gamesPageCacheKey, readCachedGamesPage, saveCachedGamesPage } from '../offlineCache';
 import {
   fetchGamesPage,
   hasFilters,
@@ -26,6 +28,17 @@ async function fetchPage(
   skip: number,
   signal: AbortSignal,
 ): Promise<ListPage<Game>> {
+  const cacheKey = gamesPageCacheKey(
+    JSON.stringify([
+      params.sort ?? null,
+      params.order ?? null,
+      params.search?.trim() ?? '',
+      params.filters?.genre ?? null,
+      params.filters?.platform ?? null,
+      params.filters?.releaseYear ?? null,
+    ]),
+    skip,
+  );
   const query = {
     skip,
     limit: GAMES_PAGE_SIZE,
@@ -35,12 +48,27 @@ async function fetchPage(
   };
   const title = params.search?.trim();
   // Searching and filtering both go through /games/search, which has no total.
-  if (title || hasFilters(params.filters)) {
-    const items = await searchGames({ ...query, ...params.filters, title });
-    return { items, total: null, more: items.length === GAMES_PAGE_SIZE };
+  try {
+    if (title || hasFilters(params.filters)) {
+      const items = await searchGames({ ...query, ...params.filters, title });
+      const page = { items, total: null, more: items.length === GAMES_PAGE_SIZE };
+      await saveCachedGamesPage(cacheKey, page);
+      return page;
+    }
+    const result = await fetchGamesPage(query);
+    const page = {
+      items: result.items,
+      total: result.total,
+      more: skip + result.items.length < result.total,
+    };
+    await saveCachedGamesPage(cacheKey, page);
+    return page;
+  } catch (error) {
+    if (!(error instanceof NetworkError)) throw error;
+    const cached = await readCachedGamesPage(cacheKey);
+    if (cached) return { ...cached, fromCache: true };
+    throw error;
   }
-  const page = await fetchGamesPage(query);
-  return { items: page.items, total: page.total, more: skip + page.items.length < page.total };
 }
 
 /**
@@ -61,5 +89,9 @@ export function useGamesList({ sort, order, search = '', filters }: Params = {})
     key,
     (skip, signal) => fetchPage({ sort, order, search, filters }, skip, signal),
     gameId,
+    async (skip) => {
+      const cached = await readCachedGamesPage(gamesPageCacheKey(key, skip));
+      return cached ? { ...cached, fromCache: true } : null;
+    },
   );
 }

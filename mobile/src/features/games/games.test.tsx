@@ -1,10 +1,21 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
-import { api, ApiError } from '@/api';
+import { api, ApiError, NetworkError } from '@/api';
 
 import { useGame } from './hooks/useGame';
 import { GAMES_PAGE_SIZE, useGamesList } from './hooks/useGamesList';
+import { useGamesPage } from './hooks/useGamesPage';
+import { readCachedGame, readCachedGamesPage } from './offlineCache';
 import { formatRating, toNameList, type Game } from './services';
+
+jest.mock('./offlineCache', () => ({
+  gamesPageCacheKey: (queryKey: string, skip: number) => `games:page:${queryKey}:${skip}`,
+  readCachedGamesPage: jest.fn(async () => null),
+  saveCachedGamesPage: jest.fn(async () => {}),
+  readCachedGame: jest.fn(async () => null),
+  saveCachedGame: jest.fn(async () => {}),
+  clearGamesOfflineCache: jest.fn(async () => {}),
+}));
 
 const getSpy = jest.spyOn(api, 'get');
 
@@ -16,7 +27,11 @@ const page = (ids: number[], total: number) => ({
 });
 const range = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i);
 
-beforeEach(() => getSpy.mockReset());
+beforeEach(() => {
+  getSpy.mockReset();
+  jest.mocked(readCachedGame).mockResolvedValue(null);
+  jest.mocked(readCachedGamesPage).mockResolvedValue(null);
+});
 
 describe('toNameList', () => {
   it('normalizes strings, string arrays and {name} objects', () => {
@@ -76,6 +91,18 @@ describe('useGamesList', () => {
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(result.current.items).toHaveLength(1);
   });
+
+  it('shows the saved first page when the API is unreachable', async () => {
+    const saved = { items: [game(81)], total: 1, more: false };
+    jest.mocked(readCachedGamesPage).mockResolvedValue(saved);
+    getSpy.mockRejectedValueOnce(new NetworkError(new TypeError('offline')));
+
+    const { result } = await renderHook(() => useGamesList());
+    await waitFor(() => expect(result.current.fromCache).toBe(true));
+
+    expect(result.current.status).toBe('ready');
+    expect(result.current.items).toEqual(saved.items);
+  });
 });
 
 describe('useGamesList search and sort', () => {
@@ -114,6 +141,20 @@ describe('useGamesList search and sort', () => {
   });
 });
 
+describe('useGamesPage offline cache', () => {
+  it('uses the saved numbered page when the API is unreachable', async () => {
+    const saved = { items: [game(41)], total: 1, more: false };
+    jest.mocked(readCachedGamesPage).mockResolvedValue(saved);
+    getSpy.mockRejectedValueOnce(new NetworkError(new TypeError('offline')));
+
+    const { result } = await renderHook(() => useGamesPage({ pageSize: 20 }));
+    await waitFor(() => expect(result.current.fromCache).toBe(true));
+
+    expect(result.current.status).toBe('ready');
+    expect(result.current.items).toEqual(saved.items);
+  });
+});
+
 describe('useGame', () => {
   it('loads a game by id', async () => {
     getSpy.mockResolvedValueOnce(game(7));
@@ -128,6 +169,17 @@ describe('useGame', () => {
     getSpy.mockRejectedValueOnce(new ApiError(404, { detail: 'Game not found' }));
     const { result } = await renderHook(() => useGame('999'));
     await waitFor(() => expect(result.current.notFound).toBe(true));
+  });
+
+  it('opens a saved game when the API is unreachable', async () => {
+    jest.mocked(readCachedGame).mockResolvedValue(game(7));
+    getSpy.mockRejectedValueOnce(new NetworkError(new TypeError('offline')));
+
+    const { result } = await renderHook(() => useGame('7'));
+    await waitFor(() => expect(result.current.fromCache).toBe(true));
+
+    expect(result.current.game).toEqual(game(7));
+    expect(result.current.error).toBeNull();
   });
 
   it('treats an invalid id as not found without calling the API', async () => {
