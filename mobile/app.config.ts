@@ -1,4 +1,11 @@
 import type { ExpoConfig } from 'expo/config';
+import { version } from './package.json';
+
+const getVersion = () => {
+  // The version is set in .env files and read by the app through process.env in src/config.ts.
+  // It is also set in package.json, which is read here. The app uses the first non-empty value.
+  return process.env.VERSION ?? version ?? '1.0.0';
+};
 
 // The API address comes from EXPO_PUBLIC_API_URL (see .env.example). The app reads it
 // through process.env in src/config.ts; it is repeated in `extra` so tools that inspect
@@ -7,7 +14,7 @@ const config: ExpoConfig = {
   name: 'lcpgamecol',
   slug: 'lcpgamecolwapp',
   scheme: 'lcpgamecol',
-  version: '1.0.0',
+  version: getVersion(),
   orientation: 'portrait',
   icon: './assets/icon.png',
   // "automatic" lets the app follow the system light/dark setting.

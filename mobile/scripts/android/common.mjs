@@ -77,7 +77,13 @@ export function androidPackage() {
 /** expo.version from app.config.ts, for naming the APK. */
 export function appVersion() {
   const config = readFileSync(path.join(MOBILE_DIR, 'app.config.ts'), 'utf8');
-  return /\bversion:\s*['"]([\w.-]+)['"]/.exec(config)?.[1] ?? '0.0.0';
+  const pkgVersion = readFileSync(path.join(MOBILE_DIR, 'package.json'), 'utf8');
+  return (
+    /\bversion:\s*['"]([\w.-]+)['"]/.exec(config)?.[1] ??
+    JSON.parse(pkgVersion).version ??
+    process.env.APP_VERSION ??
+    '0.0.0'
+  );
 }
 
 /** KEY=value lines into process.env, without overriding variables already set. */
