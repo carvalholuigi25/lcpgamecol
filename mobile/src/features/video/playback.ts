@@ -36,6 +36,9 @@ export const INITIAL_PLAYBACK: PlaybackState = {
 
 export const SKIP_SECONDS = 10;
 
+/** A player that has shown nothing after this long is reported as failed (with a retry). */
+export const VIDEO_LOAD_TIMEOUT_MS = 20_000;
+
 /** 75 → "1:15", 3725 → "1:02:05"; unknown or negative → "0:00". */
 export function formatTime(seconds: number): string {
   const total = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;

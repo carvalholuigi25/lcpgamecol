@@ -1,13 +1,13 @@
 import { useEvent, useEventListener } from 'expo';
 import * as Linking from 'expo-linking';
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components';
 
-import { clamp, type PlaybackActions, type PlaybackState } from './playback';
+import { clamp, VIDEO_LOAD_TIMEOUT_MS, type PlaybackActions, type PlaybackState } from './playback';
 import { PlayerFrame, TapFeedback, useTapFeedback } from './PlayerFrame';
 import { VideoControls } from './VideoControls';
 
@@ -26,12 +26,15 @@ export function FileVideoPlayer({
   accent,
   poster,
   autoPlay = true,
+  onRetry,
 }: {
   url: string;
   accent: string;
   /** Images shown until the first frame, and behind the message if the video fails. */
   poster?: string[];
   autoPlay?: boolean;
+  /** Reloads the player; offered under the error message. */
+  onRetry?: () => void;
 }) {
   const { t } = useTranslation();
   const viewRef = useRef<VideoView>(null);
@@ -47,7 +50,18 @@ export function FileVideoPlayer({
   const [duration, setDuration] = useState(0);
   const [ended, setEnded] = useState(false);
   const [firstFrame, setFirstFrame] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
   const feedback = useTapFeedback();
+  // Nothing shown yet: still waiting for the first frame and the clock has not moved.
+  const starting = !firstFrame && time.currentTime === 0 && status !== 'error';
+
+  // A stream that never answers stays "loading" for good; give up after a while.
+  useEffect(() => {
+    if (!starting) return;
+    const timer = setTimeout(() => setTimedOut(true), VIDEO_LOAD_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [starting]);
+  const stalled = timedOut && starting;
 
   useEventListener(player, 'timeUpdate', ({ currentTime, bufferedPosition }) =>
     setTime({ currentTime, buffered: Math.max(0, bufferedPosition) }),
@@ -60,7 +74,7 @@ export function FileVideoPlayer({
 
   const state: PlaybackState = {
     status:
-      status === 'error'
+      status === 'error' || stalled
         ? 'error'
         : ended
           ? 'ended'
@@ -72,7 +86,11 @@ export function FileVideoPlayer({
     duration: duration || player.duration || 0,
     buffered: time.buffered,
     muted,
-    error: error ? t('This video cannot be played.') : null,
+    error: error
+      ? t('This video cannot be played.')
+      : stalled
+        ? t('The video took too long to load.')
+        : null,
   };
 
   const actions: PlaybackActions = {
@@ -108,6 +126,8 @@ export function FileVideoPlayer({
         // Some streams never report a first frame (e.g. audio only): playback moving on
         // is proof enough that there is something to show.
         showPoster={!firstFrame && time.currentTime < 0.5}
+        onRetry={onRetry}
+        retryLabel={t('Try again')}
         footer={<Button label={t('Open video link')} onPress={() => void Linking.openURL(url)} />}
       >
         <VideoView

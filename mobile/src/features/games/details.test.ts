@@ -1,7 +1,15 @@
 import { api } from '@/api';
 
 import { setFavorite, setWishlisted } from './lists';
-import { galleryImages, gamePosterSources, gameTrailers, trailerKind, youtubeId } from './media';
+import {
+  galleryImages,
+  gamePosterSources,
+  gameTrailers,
+  igdbImageSize,
+  imageSources,
+  trailerKind,
+  youtubeId,
+} from './media';
 import {
   htmlToText,
   reportReview,
@@ -76,6 +84,25 @@ describe('gamePosterSources', () => {
         cover_image_url: '',
       }),
     ).toEqual([]);
+  });
+});
+
+describe('IGDB image sizes', () => {
+  const shot = 'https://images.igdb.com/igdb/image/upload/t_screenshot_med_2x/sc1.jpg';
+
+  it('swaps the size of IGDB images and leaves other hosts alone', () => {
+    expect(igdbImageSize(shot, '1080p')).toBe(
+      'https://images.igdb.com/igdb/image/upload/t_1080p/sc1.jpg',
+    );
+    expect(igdbImageSize('https://cdn.test/t_thumb/a.jpg', '1080p')).toBeNull();
+  });
+
+  it('tries the sizes first and always ends with the stored URL', () => {
+    expect(imageSources(shot, ['1080p', 'screenshot_med_2x'])).toEqual([
+      'https://images.igdb.com/igdb/image/upload/t_1080p/sc1.jpg',
+      shot,
+    ]);
+    expect(imageSources('https://cdn.test/a.jpg', ['1080p'])).toEqual(['https://cdn.test/a.jpg']);
   });
 });
 

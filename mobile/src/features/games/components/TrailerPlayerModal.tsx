@@ -69,6 +69,9 @@ function PlayerSheet({
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [current, setCurrent] = useState(startIndex);
+  // Bumped by "Try again": a new key mounts a fresh player for the same trailer.
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt((n) => n + 1);
   const trailer = trailers[current];
   if (!trailer) return null;
 
@@ -100,16 +103,22 @@ function PlayerSheet({
         style={[styles.stage, { width: playerWidth }]}
       >
         {/* Keyed by URL: a new trailer mounts a fresh player, which fades in. */}
-        <Animated.View key={trailer.url} entering={FadeIn.duration(250)}>
+        <Animated.View key={`${trailer.url}#${attempt}`} entering={FadeIn.duration(250)}>
           {trailer.kind === 'youtube' && trailer.youtubeId ? (
             <YouTubePlayer
               videoId={trailer.youtubeId}
               url={trailer.url}
               accent={colors.primary}
               poster={trailerPoster}
+              onRetry={retry}
             />
           ) : (
-            <FileVideoPlayer url={trailer.url} accent={colors.primary} poster={trailerPoster} />
+            <FileVideoPlayer
+              url={trailer.url}
+              accent={colors.primary}
+              poster={trailerPoster}
+              onRetry={retry}
+            />
           )}
         </Animated.View>
       </Animated.View>

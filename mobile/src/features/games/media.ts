@@ -40,6 +40,30 @@ export function galleryImages(game: Pick<Game, 'screenshots' | 'screenshot_url'>
   return [...new Set(urls)];
 }
 
+const IGDB_SIZE = /^(https?:\/\/images\.igdb\.com\/igdb\/image\/upload\/)t_[a-z0-9_]+(\/)/i;
+
+/** The same IGDB image in another size ("t_thumb" → "t_1080p"); null for other hosts. */
+export function igdbImageSize(url: string, size: string): string | null {
+  return IGDB_SIZE.test(url) ? url.replace(IGDB_SIZE, `$1t_${size}$2`) : null;
+}
+
+/**
+ * Sources to try for one image, best first: the IGDB `sizes` (when it is an IGDB image),
+ * then the stored URL as given, so a size IGDB lacks still falls back to the original.
+ */
+export function imageSources(url: string, sizes: string[]): string[] {
+  const sized = sizes.map((size) => igdbImageSize(url, size));
+  return [...new Set([...sized, url].filter((value): value is string => !!value))];
+}
+
+/** IGDB sizes per use: tiles in the strip, the full-screen viewer, the cover, the hero. */
+export const IMAGE_SIZES = {
+  thumb: ['screenshot_med_2x', 'screenshot_big'],
+  full: ['1080p', '720p', 'screenshot_huge'],
+  cover: ['cover_big_2x', 'cover_big'],
+  hero: ['screenshot_huge', '720p'],
+} as const satisfies Record<string, string[]>;
+
 /** Trailers for the gallery: the `trailers` list, falling back to the single `trailer_url`. */
 export function gameTrailers(game: Pick<Game, 'trailers' | 'trailer_url'>): Trailer[] {
   const sources = game.trailers?.length ? game.trailers : [game.trailer_url];
@@ -71,17 +95,13 @@ export function youtubeThumbnails(id: string): string[] {
 export function gamePosterSources(
   game: Pick<Game, 'screenshot_url' | 'screenshots' | 'image_url' | 'cover_image_url'>,
 ): string[] {
-  const sources = [
-    game.screenshot_url,
-    ...(game.screenshots ?? []),
-    game.image_url,
-    game.cover_image_url,
-  ];
-  return [
-    ...new Set(
-      sources.map((value) => resolveAssetUrl(value)).filter((url): url is string => !!url),
-    ),
-  ];
+  const wide = [game.screenshot_url, ...(game.screenshots ?? [])]
+    .map((value) => resolveAssetUrl(value))
+    .filter((url): url is string => !!url)
+    // Screenshots are stored mid-sized; the hero is as wide as the screen.
+    .flatMap((url) => imageSources(url, [...IMAGE_SIZES.hero]));
+  const covers = [game.image_url, game.cover_image_url].map((value) => resolveAssetUrl(value));
+  return [...new Set([...wide, ...covers].filter((url): url is string => !!url))];
 }
 
 /** The video id of a youtube.com/watch, youtu.be, /embed/ or /shorts/ link; null otherwise. */

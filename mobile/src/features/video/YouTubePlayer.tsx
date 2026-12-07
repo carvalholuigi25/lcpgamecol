@@ -1,5 +1,12 @@
 import * as Linking from 'expo-linking';
-import { useMemo, useRef, useState, type ComponentType, type RefAttributes } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type RefAttributes,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
@@ -7,7 +14,12 @@ import type { ShouldStartLoadRequest } from 'react-native-webview/lib/WebViewTyp
 
 import { Button } from '@/components';
 
-import { INITIAL_PLAYBACK, type PlaybackActions, type PlaybackState } from './playback';
+import {
+  INITIAL_PLAYBACK,
+  VIDEO_LOAD_TIMEOUT_MS,
+  type PlaybackActions,
+  type PlaybackState,
+} from './playback';
 import { PlayerFrame } from './PlayerFrame';
 import { VideoControls } from './VideoControls';
 import {
@@ -40,6 +52,7 @@ export function YouTubePlayer({
   accent,
   poster,
   autoPlay = true,
+  onRetry,
 }: {
   videoId: string;
   /** The watch page, for the fallback link. */
@@ -48,6 +61,8 @@ export function YouTubePlayer({
   /** Images shown while YouTube's player loads, and behind the message if it fails. */
   poster?: string[];
   autoPlay?: boolean;
+  /** Reloads the player; offered under the error message. */
+  onRetry?: () => void;
 }) {
   const { t } = useTranslation();
   const webRef = useRef<WebViewHandle>(null);
@@ -55,6 +70,22 @@ export function YouTubePlayer({
   // Until YouTube's player has loaded the WebView is blank (or white on some Androids).
   const [playerReady, setPlayerReady] = useState(false);
   const html = useMemo(() => youtubePlayerHtml(videoId, { autoPlay }), [videoId, autoPlay]);
+
+  // YouTube's page can stall without an error (blocked network, a consent or "confirm
+  // you're not a bot" page): give up after a while and offer a retry and the link.
+  useEffect(() => {
+    if (playerReady || state.error) return;
+    const timer = setTimeout(
+      () =>
+        setState((prev) =>
+          prev.error
+            ? prev
+            : { ...prev, status: 'error', error: t('The video took too long to load.') },
+        ),
+      VIDEO_LOAD_TIMEOUT_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [playerReady, state.error, t]);
 
   const send = (command: YouTubeCommand) =>
     webRef.current?.injectJavaScript(youtubeCommandScript(command));
@@ -126,6 +157,8 @@ export function YouTubePlayer({
         error={state.error}
         poster={poster}
         showPoster={!playerReady}
+        onRetry={onRetry}
+        retryLabel={t('Try again')}
         footer={<Button label={t('Watch on YouTube')} onPress={() => void Linking.openURL(url)} />}
       >
         <PlayerWebView
@@ -143,6 +176,21 @@ export function YouTubePlayer({
           androidLayerType="hardware"
           bounces={false}
           setSupportMultipleWindows={false}
+          onHttpError={() =>
+            setState((prev) => ({
+              ...prev,
+              status: 'error',
+              error: t('This video cannot be played.'),
+            }))
+          }
+          // Android may kill the WebView's renderer (low memory); show the fallback.
+          onRenderProcessGone={() =>
+            setState((prev) => ({
+              ...prev,
+              status: 'error',
+              error: t('This video cannot be played.'),
+            }))
+          }
           onError={() =>
             setState((prev) => ({
               ...prev,

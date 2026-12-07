@@ -1450,6 +1450,7 @@
   "Next trailer": "次のトレーラー",
   "Previous trailer": "前のトレーラー",
   "This video cannot be played.": "この動画は再生できません。",
+  "The video took too long to load.": "動画の読み込みに時間がかかりすぎています。",
   "This video cannot be played in the app.": "この動画はアプリ内で再生できません。",
   "Image unavailable": "画像を表示できません",
   "Video": "動画",

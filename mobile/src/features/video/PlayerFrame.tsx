@@ -2,7 +2,7 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
-import { RemoteImage } from '@/components';
+import { Button, RemoteImage } from '@/components';
 
 /**
  * The 16:9 black box a video plays in. Until the first frame shows (and again if the video
@@ -13,6 +13,8 @@ export function PlayerFrame({
   error,
   children,
   footer,
+  onRetry,
+  retryLabel,
   poster = [],
   showPoster,
 }: {
@@ -20,6 +22,9 @@ export function PlayerFrame({
   children: ReactNode;
   /** Extra content under the error message (e.g. "Watch on YouTube"). */
   footer?: ReactNode;
+  /** Shown as a "Try again" button under the error message when given. */
+  onRetry?: (() => void) | undefined;
+  retryLabel?: string;
   /** Images to try for the poster, best first. */
   poster?: string[] | undefined;
   /** Whether the video has not drawn a frame yet. */
@@ -53,7 +58,12 @@ export function PlayerFrame({
       {error ? (
         <Animated.View entering={FadeIn} style={styles.error} accessibilityLiveRegion="polite">
           <Text style={styles.errorText}>{error}</Text>
-          {footer}
+          <View style={styles.actions}>
+            {onRetry && retryLabel ? (
+              <Button label={retryLabel} variant="secondary" onPress={onRetry} />
+            ) : null}
+            {footer}
+          </View>
         </Animated.View>
       ) : null}
     </View>
@@ -111,6 +121,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.85)',
   },
   errorText: { color: '#fff', fontSize: 15, textAlign: 'center' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12 },
   feedbackLayer: {
     position: 'absolute',
     top: 0,

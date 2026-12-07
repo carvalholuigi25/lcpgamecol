@@ -17,7 +17,7 @@ import { resolveAssetUrl } from '@/api';
 import { Chip, makeStyles, RemoteImage } from '@/components';
 import { useTheme, type Theme } from '@/theme';
 
-import { gamePosterSources } from '../media';
+import { gamePosterSources, IMAGE_SIZES, imageSources } from '../media';
 import { formatRating, toNameList, type Game } from '../services';
 import { GameMediaGallery } from './GameMediaGallery';
 import { ReleaseCountdown } from './ReleaseCountdown';
@@ -70,9 +70,13 @@ export function GameDetailsView({
 
   // Covers are portrait: the hero uses the wide images and only falls back to the cover
   // (blurred) when none of them exists or loads.
-  const coverSources = [game.cover_image_url, game.image_url].map((url) => resolveAssetUrl(url));
-  const cover = coverSources.find(Boolean) ?? null;
-  const heroSources = gamePosterSources(game).filter((url) => url !== cover);
+  const storedCovers = [game.cover_image_url, game.image_url]
+    .map((url) => resolveAssetUrl(url))
+    .filter((url): url is string => !!url);
+  const cover = storedCovers[0] ?? null;
+  // A sharper IGDB size first (the cover is drawn at up to 3x density), then as stored.
+  const coverSources = storedCovers.flatMap((url) => imageSources(url, [...IMAGE_SIZES.cover]));
+  const heroSources = gamePosterSources(game).filter((url) => !storedCovers.includes(url));
   const hasHero = heroSources.length > 0 || !!cover;
   const userRating = formatRating(game.user_rating);
   const criticRating = formatRating(game.critic_rating);
@@ -109,9 +113,10 @@ export function GameDetailsView({
               sources={heroSources}
               style={styles.heroImage}
               transition={300}
+              showLoading
               fallback={
                 <RemoteImage
-                  sources={[cover]}
+                  sources={coverSources}
                   style={styles.heroImage}
                   blurRadius={24}
                   fallback={<View style={[styles.heroImage, styles.heroEmpty]} />}

@@ -18,7 +18,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { makeStyles, RemoteImage, ScalePressable } from '@/components';
 import { useTheme, type Theme } from '@/theme';
 
-import { galleryImages, gamePosterSources, gameTrailers, type Trailer } from '../media';
+import {
+  galleryImages,
+  gamePosterSources,
+  gameTrailers,
+  IMAGE_SIZES,
+  imageSources,
+  type Trailer,
+} from '../media';
 import type { Game } from '../services';
 import { TrailerPlayerModal } from './TrailerPlayerModal';
 
@@ -76,8 +83,9 @@ export function GameMediaGallery({ game }: { game: Game }) {
                 style={styles.thumb}
               >
                 <RemoteImage
-                  sources={[item]}
+                  sources={imageSources(item, [...IMAGE_SIZES.thumb])}
                   style={styles.fill}
+                  showLoading
                   fallback={<Unavailable label={t('Image unavailable')} styles={styles} />}
                 />
               </ScalePressable>
@@ -150,7 +158,16 @@ function TrailerThumb({
       onPress={onPress}
       style={styles.thumb}
     >
-      <RemoteImage sources={sources} style={styles.fill} fallback={<View style={styles.dark} />} />
+      <RemoteImage
+        sources={sources}
+        style={styles.fill}
+        showLoading
+        fallback={
+          <View style={[styles.fill, styles.dark]}>
+            <Unavailable label={t('Video')} styles={styles} dark icon="🎬" />
+          </View>
+        }
+      />
       <View style={styles.playOverlay}>
         <View style={styles.playButton}>
           <Text style={[styles.playIcon, inApp && styles.playNudge]}>{inApp ? '▶' : '↗'}</Text>
@@ -167,14 +184,16 @@ function Unavailable({
   label,
   styles,
   dark,
+  icon = '🖼',
 }: {
   label: string;
   styles: ReturnType<typeof makeGalleryStyles>;
   dark?: boolean;
+  icon?: string;
 }) {
   return (
     <View style={styles.unavailable}>
-      <Text style={[styles.unavailableIcon, dark && styles.onDark]}>🖼</Text>
+      <Text style={[styles.unavailableIcon, dark && styles.onDark]}>{icon}</Text>
       <Text style={[styles.unavailableText, dark && styles.onDark]}>{label}</Text>
     </View>
   );
@@ -239,9 +258,11 @@ function ImageViewer({
             renderItem={({ item }) => (
               <View style={size}>
                 <RemoteImage
-                  sources={[item]}
+                  // Full-screen: the largest IGDB size first, then smaller ones, then as stored.
+                  sources={imageSources(item, [...IMAGE_SIZES.full])}
                   style={[size, styles.viewerImage]}
                   contentFit="contain"
+                  showLoading
                   fallback={<Unavailable label={t('Image unavailable')} styles={styles} dark />}
                 />
               </View>
@@ -280,7 +301,7 @@ function makeGalleryStyles({ colors, spacing, radius, typography }: Theme) {
       borderColor: colors.border,
     },
     fill: { width: '100%', height: '100%' },
-    dark: { flex: 1, alignSelf: 'stretch', backgroundColor: '#111' },
+    dark: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#111' },
     unavailable: { alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
     unavailableIcon: { fontSize: 22, opacity: 0.6, color: colors.muted },
     unavailableText: { ...typography.caption, color: colors.muted },
