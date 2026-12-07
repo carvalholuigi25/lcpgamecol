@@ -131,7 +131,6 @@ function SwitchRow({
         disabled={busy}
         onValueChange={onChange}
         trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
-        thumbColor={theme.colors.surface}
         testID={testID}
       />
     </View>

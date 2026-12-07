@@ -97,7 +97,8 @@ function makeStyles({ colors, spacing, radius, typography }: Theme) {
       backgroundColor: colors.background,
     },
     badgeText: { ...typography.caption, fontWeight: '700', color: colors.primary },
-    status: { position: 'absolute', top: spacing.xs, left: spacing.xs },
+    // Leaves room for the rating badge on the right of narrow cards.
+    status: { position: 'absolute', top: spacing.xs, left: spacing.xs, maxWidth: '60%' },
     title: { ...typography.label, fontWeight: '600', color: colors.text },
     meta: { ...typography.caption, color: colors.muted },
   });

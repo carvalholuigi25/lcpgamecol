@@ -37,7 +37,13 @@ export function GameBadgePill({ badge, solid = false }: { badge: GameBadge; soli
     >
       <Text style={{ fontSize: 10 }}>{badge.icon}</Text>
       <Text
-        style={{ ...typography.caption, fontSize: 11, fontWeight: '700', color: tone.fg }}
+        style={{
+          ...typography.caption,
+          fontSize: 11,
+          fontWeight: '700',
+          color: tone.fg,
+          flexShrink: 1,
+        }}
         numberOfLines={1}
       >
         {label}

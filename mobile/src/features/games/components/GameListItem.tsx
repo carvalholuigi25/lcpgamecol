@@ -51,7 +51,9 @@ function GameListItemBase({ game, href }: { game: Game; href?: Href }) {
               </View>
             )}
             <View style={styles.text}>
-              <Text style={styles.title} numberOfLines={2}>
+              {/* Rows have a fixed height (getItemLayout): with a subtitle and badges
+                  under it, a second title line would spill into the next row. */}
+              <Text style={styles.title} numberOfLines={subtitle && badges.length ? 1 : 2}>
                 {game.title}
               </Text>
               {subtitle ? (
@@ -81,6 +83,7 @@ function makeStyles({ colors, spacing, radius, typography }: Theme) {
     pressable: { width: '100%' },
     row: {
       height: GAME_ROW_HEIGHT,
+      overflow: 'hidden',
       flexDirection: 'row',
       alignItems: 'center',
       gap: spacing.md,

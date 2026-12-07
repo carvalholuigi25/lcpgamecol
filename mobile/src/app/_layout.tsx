@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SessionProvider, useSession } from '@/auth';
 import { NotificationsProvider } from '@/features/notifications';
@@ -17,6 +17,11 @@ function ThemedStack() {
   const { colors, scheme } = useTheme();
   const { status, user } = useSession();
   const signedIn = status === 'signedIn';
+  // Edge-to-edge draws the system navigation bar over the bottom of each screen; stack
+  // screens end above it. Screens without a header (splash, sign-in, tabs) handle their own
+  // insets and use `fullScreen` instead.
+  const { bottom } = useSafeAreaInsets();
+  const fullScreen = { backgroundColor: colors.background };
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
@@ -24,24 +29,42 @@ function ThemedStack() {
         screenOptions={{
           headerStyle: { backgroundColor: colors.surface },
           headerTintColor: colors.text,
-          contentStyle: { backgroundColor: colors.background },
+          contentStyle: { backgroundColor: colors.background, paddingBottom: bottom },
         }}
       >
         {/* Splash: no header, fades into the tabs or the sign-in screen. */}
-        <Stack.Screen name="index" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen
+          name="index"
+          options={{ headerShown: false, animation: 'fade', contentStyle: fullScreen }}
+        />
         {/* Return address of Google / Microsoft sign-in (src/auth/oauth.ts); either state. */}
-        <Stack.Screen name="oauth" options={{ headerShown: false, animation: 'none' }} />
+        <Stack.Screen
+          name="oauth"
+          options={{ headerShown: false, animation: 'none', contentStyle: fullScreen }}
+        />
 
         {/* Signed out (once the stored session has been checked): only the auth screens. */}
         <Stack.Protected guard={!signedIn} redirectTo="/home">
-          <Stack.Screen name="login" options={{ ...authScreenOptions, animation: 'fade' }} />
-          <Stack.Screen name="register" options={authScreenOptions} />
-          <Stack.Screen name="forgot-password" options={authScreenOptions} />
+          <Stack.Screen
+            name="login"
+            options={{ ...authScreenOptions, animation: 'fade', contentStyle: fullScreen }}
+          />
+          <Stack.Screen
+            name="register"
+            options={{ ...authScreenOptions, contentStyle: fullScreen }}
+          />
+          <Stack.Screen
+            name="forgot-password"
+            options={{ ...authScreenOptions, contentStyle: fullScreen }}
+          />
         </Stack.Protected>
 
         {/* Signed in: the app itself. */}
         <Stack.Protected guard={signedIn} redirectTo="/login">
-          <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'fade' }} />
+          <Stack.Screen
+            name="(tabs)"
+            options={{ headerShown: false, animation: 'fade', contentStyle: fullScreen }}
+          />
           <Stack.Screen name="games/index" options={{ title: t('Games') }} />
           <Stack.Screen name="games/[gameId]" options={{ title: t('Game details') }} />
           <Stack.Screen name="releases/index" options={{ title: t('Releases') }} />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, View } from 'react-native';
 
 import { Button, Chip, makeStyles, Pill, TextField } from '@/components';
 import { authErrorMessage, FormMessage } from '@/features/auth';
@@ -66,10 +66,7 @@ export default function FeedbackScreen() {
     new Date(iso).toLocaleDateString(i18n.language, { dateStyle: 'medium' });
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView
         style={styles.screen}
         contentContainerStyle={[

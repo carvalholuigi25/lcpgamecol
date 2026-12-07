@@ -409,15 +409,11 @@ function GamesListView({
     refreshing,
     onRefresh,
     // The grid's content container is padded already; list rows run edge to edge.
-    ListHeaderComponent:
-      header || fromCache ? (
-        <View
-          style={layout === 'list' ? { paddingHorizontal: gutter, paddingTop: gap } : undefined}
-        >
-          {fromCache ? <OfflineNotice /> : null}
-          {header}
-        </View>
-      ) : undefined,
+    ListHeaderComponent: header ? (
+      <View style={layout === 'list' ? { paddingHorizontal: gutter, paddingTop: gap } : undefined}>
+        {header}
+      </View>
+    ) : undefined,
     ListFooterComponent: <>{footer}</>,
     ListEmptyComponent: (
       <View style={[shared.centered, { paddingTop: theme.spacing.xxl * 2 }]}>

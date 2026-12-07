@@ -1,7 +1,14 @@
 import * as Linking from 'expo-linking';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   Extrapolation,
   FadeInDown,
@@ -10,6 +17,8 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
+  withTiming,
   ZoomIn,
 } from 'react-native-reanimated';
 
@@ -25,8 +34,33 @@ import { ReleaseCountdown } from './ReleaseCountdown';
 const CONTENT_MAX_WIDTH = 760;
 const HERO_MAX_HEIGHT = 360;
 
-/** Page sections rise in one after another, after the header has settled. */
-const sectionEntering = (step: number) => FadeInDown.delay(180 + step * 70).duration(380);
+/**
+ * A page section that rises in after the header has settled, one after another by `step`.
+ *
+ * Driven by a shared value rather than a Reanimated `entering` layout animation: on Android
+ * those never finished for sections that mounted below the visible part of the scroll view,
+ * which stayed at opacity 0 (facts, media and tags were blank space).
+ */
+function Section({
+  step,
+  style,
+  children,
+}: {
+  step: number;
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  const reduceMotion = useReducedMotion();
+  const progress = useSharedValue(reduceMotion ? 1 : 0);
+  useEffect(() => {
+    if (!reduceMotion) progress.set(withDelay(180 + step * 70, withTiming(1, { duration: 380 })));
+  }, [progress, reduceMotion, step]);
+  const animated = useAnimatedStyle(() => ({
+    opacity: progress.get(),
+    transform: [{ translateY: (1 - progress.get()) * 16 }],
+  }));
+  return <Animated.View style={[style, animated]}>{children}</Animated.View>;
+}
 
 /**
  * The details page of one game: hero, cover, ratings, countdown, facts, media and tags.
@@ -162,18 +196,18 @@ export function GameDetailsView({
       </View>
 
       <View style={shared.container}>
-        <Animated.View entering={sectionEntering(0)} style={styles.section}>
+        <Section step={0} style={styles.section}>
           {actions}
           <ReleaseCountdown game={game} />
-        </Animated.View>
+        </Section>
 
         {game.description ? (
-          <Animated.Text entering={sectionEntering(1)} style={shared.body}>
-            {game.description}
-          </Animated.Text>
+          <Section step={1}>
+            <Text style={shared.body}>{game.description}</Text>
+          </Section>
         ) : null}
 
-        <Animated.View entering={sectionEntering(2)} style={styles.facts}>
+        <Section step={2} style={styles.facts}>
           {facts
             .filter(([, value]) => value)
             .map(([label, value]) => (
@@ -182,17 +216,17 @@ export function GameDetailsView({
                 <Text style={styles.factValue}>{value}</Text>
               </View>
             ))}
-        </Animated.View>
+        </Section>
 
-        <Animated.View entering={sectionEntering(3)} style={styles.section}>
+        <Section step={3} style={styles.section}>
           <GameMediaGallery game={game} />
-        </Animated.View>
+        </Section>
 
-        <Animated.View entering={sectionEntering(4)} style={styles.section}>
+        <Section step={4} style={styles.section}>
           <TagSection title={t('Platforms')} tags={platforms} styles={shared} />
           <TagSection title={t('Game modes')} tags={modes} styles={shared} />
           <TagSection title={t('Editions')} tags={editions} styles={shared} />
-        </Animated.View>
+        </Section>
 
         {links.some(([, url]) => url) ? (
           <>
@@ -245,7 +279,7 @@ function TagSection({
     <>
       <Text style={styles.label}>{title}</Text>
       <View style={styles.row}>
-        {tags.map((tag) => (
+        {[...new Set(tags)].map((tag) => (
           <View key={tag} style={styles.chip}>
             <Text style={styles.chipText}>{tag}</Text>
           </View>

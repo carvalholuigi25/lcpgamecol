@@ -12,7 +12,7 @@ export function makeStyles({ colors, spacing, radius, typography, glass }: Theme
     },
     containerHome: {
       padding: spacing.lg,
-      flex: 1,
+      flexGrow: 1,
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
