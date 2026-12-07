@@ -56,12 +56,19 @@ const config: ExpoConfig = {
       },
     ],
     'expo-image',
+    // Game trailers that are video files play in-app with custom controls
+    // (src/features/video); YouTube trailers use react-native-webview, which needs no plugin.
+    'expo-video',
     // Google / Microsoft sign-in opens in an auth session (src/auth/oauth.ts).
     'expo-web-browser',
     [
       'expo-build-properties',
       {
         android: {
+          // The API (and uploaded images / videos) is plain http on the LAN in development and
+          // in the APKs built for the phone (EXPO_PUBLIC_API_URL); Android 9+ blocks http in
+          // release builds unless this is set. Drop it once the API is served over https.
+          usesCleartextTraffic: true,
           compileSdkVersion: 37,
           targetSdkVersion: 36,
           buildToolsVersion: '37.0.0',
