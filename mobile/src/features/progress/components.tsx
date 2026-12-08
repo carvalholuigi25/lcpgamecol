@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme, type Theme } from '@/theme';
 
-import { rankEmoji, tierColors, type Achievement } from './services';
+import { rankEmoji, tierColors, tierTextColor, type Achievement } from './services';
 
 /** Thin horizontal progress bar (0–100). */
 export function ProgressBar({
@@ -120,7 +120,7 @@ export function AchievementTile({
       <Text style={styles.description} numberOfLines={3}>
         {t(achievement.description)}
       </Text>
-      <Text style={[styles.tier, { color: tier }]}>
+      <Text style={[styles.tier, { color: tierTextColor(achievement.tier, theme.scheme) }]}>
         {t(achievement.tier[0]!.toUpperCase() + achievement.tier.slice(1))}
       </Text>
       {locked ? (

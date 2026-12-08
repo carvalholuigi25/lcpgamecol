@@ -23,7 +23,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { resolveAssetUrl } from '@/api';
-import { Chip, makeStyles, RemoteImage } from '@/components';
+import { Chip, KeyboardAvoidingScreen, makeStyles, RemoteImage } from '@/components';
 import { useTheme, type Theme } from '@/theme';
 
 import { gamePosterSources, IMAGE_SIZES, imageSources } from '../media';
@@ -131,137 +131,139 @@ export function GameDetailsView({
   const links: [string, string | null | undefined][] = [[t('Website'), game.website_url]];
 
   return (
-    <Animated.ScrollView
-      onScroll={onScroll}
-      scrollEventThrottle={16}
-      style={shared.screen}
-      contentContainerStyle={styles.content}
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-    >
-      {hasHero ? (
-        <View style={[styles.heroClip, { height: heroHeight }]}>
-          <Animated.View style={[styles.heroLayer, heroStyle]}>
+    <KeyboardAvoidingScreen>
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        style={shared.screen}
+        contentContainerStyle={styles.content}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
+        {hasHero ? (
+          <View style={[styles.heroClip, { height: heroHeight }]}>
+            <Animated.View style={[styles.heroLayer, heroStyle]}>
+              <RemoteImage
+                sources={heroSources}
+                style={styles.heroImage}
+                transition={300}
+                showLoading
+                fallback={
+                  <RemoteImage
+                    sources={coverSources}
+                    style={styles.heroImage}
+                    blurRadius={24}
+                    fallback={<View style={[styles.heroImage, styles.heroEmpty]} />}
+                  />
+                }
+              />
+              {/* Keeps light images from washing out the cover's edge where they meet. */}
+              <View style={styles.heroShade} pointerEvents="none" />
+            </Animated.View>
+          </View>
+        ) : null}
+
+        <View style={[shared.container, styles.header]}>
+          <Animated.View
+            entering={ZoomIn.delay(80).springify().damping(14)}
+            style={[styles.coverShadow, hasHero ? styles.coverOverlap : null]}
+          >
             <RemoteImage
-              sources={heroSources}
-              style={styles.heroImage}
-              transition={300}
-              showLoading
+              sources={coverSources}
+              style={styles.cover}
+              accessibilityLabel={game.title}
               fallback={
-                <RemoteImage
-                  sources={coverSources}
-                  style={styles.heroImage}
-                  blurRadius={24}
-                  fallback={<View style={[styles.heroImage, styles.heroEmpty]} />}
-                />
+                <Text style={styles.coverInitial}>{game.title.charAt(0).toUpperCase() || '?'}</Text>
               }
             />
-            {/* Keeps light images from washing out the cover's edge where they meet. */}
-            <View style={styles.heroShade} pointerEvents="none" />
+          </Animated.View>
+          <Animated.View entering={FadeInDown.delay(120).duration(400)} style={styles.headerText}>
+            <Text style={shared.heading} accessibilityRole="header">
+              {game.title}
+            </Text>
+            <View style={shared.row}>
+              {[
+                userRating ? `★ ${userRating} ${t('users')}` : null,
+                criticRating ? `★ ${criticRating} ${t('critics')}` : null,
+                game.esrb ? game.esrb.toUpperCase() : null,
+              ]
+                .filter((label): label is string => !!label)
+                .map((label, index) => (
+                  <Badge key={label} index={index} styles={styles} label={label} />
+                ))}
+            </View>
           </Animated.View>
         </View>
-      ) : null}
 
-      <View style={[shared.container, styles.header]}>
-        <Animated.View
-          entering={ZoomIn.delay(80).springify().damping(14)}
-          style={[styles.coverShadow, hasHero ? styles.coverOverlap : null]}
-        >
-          <RemoteImage
-            sources={coverSources}
-            style={styles.cover}
-            accessibilityLabel={game.title}
-            fallback={
-              <Text style={styles.coverInitial}>{game.title.charAt(0).toUpperCase() || '?'}</Text>
-            }
-          />
-        </Animated.View>
-        <Animated.View entering={FadeInDown.delay(120).duration(400)} style={styles.headerText}>
-          <Text style={shared.heading} accessibilityRole="header">
-            {game.title}
-          </Text>
-          <View style={shared.row}>
-            {[
-              userRating ? `★ ${userRating} ${t('users')}` : null,
-              criticRating ? `★ ${criticRating} ${t('critics')}` : null,
-              game.esrb ? game.esrb.toUpperCase() : null,
-            ]
-              .filter((label): label is string => !!label)
-              .map((label, index) => (
-                <Badge key={label} index={index} styles={styles} label={label} />
-              ))}
-          </View>
-        </Animated.View>
-      </View>
-
-      <View style={shared.container}>
-        <Section step={0} style={styles.section}>
-          {actions}
-          <ReleaseCountdown game={game} />
-        </Section>
-
-        {game.description ? (
-          <Section step={1}>
-            <Text style={shared.body}>{game.description}</Text>
+        <View style={shared.container}>
+          <Section step={0} style={styles.section}>
+            {actions}
+            <ReleaseCountdown game={game} />
           </Section>
-        ) : null}
 
-        <Section step={2} style={styles.facts}>
-          {facts
-            .filter(([, value]) => value)
-            .map(([label, value]) => (
-              <View key={label} style={styles.fact}>
-                <Text style={shared.muted}>{label}</Text>
-                <Text style={styles.factValue}>{value}</Text>
+          {game.description ? (
+            <Section step={1}>
+              <Text style={shared.body}>{game.description}</Text>
+            </Section>
+          ) : null}
+
+          <Section step={2} style={styles.facts}>
+            {facts
+              .filter(([, value]) => value)
+              .map(([label, value]) => (
+                <View key={label} style={styles.fact}>
+                  <Text style={shared.muted}>{label}</Text>
+                  <Text style={styles.factValue}>{value}</Text>
+                </View>
+              ))}
+          </Section>
+
+          <Section step={3} style={styles.section}>
+            <GameMediaGallery game={game} />
+          </Section>
+
+          <Section step={4} style={styles.section}>
+            <TagSection title={t('Platforms')} tags={platforms} styles={shared} />
+            <TagSection title={t('Game modes')} tags={modes} styles={shared} />
+            <TagSection title={t('Editions')} tags={editions} styles={shared} />
+          </Section>
+
+          {links.some(([, url]) => url) ? (
+            <>
+              <Text style={shared.label}>{t('Links')}</Text>
+              <View style={shared.row}>
+                {links.map(([label, url]) =>
+                  url ? (
+                    <Chip
+                      key={label}
+                      label={label}
+                      styles={shared}
+                      onPress={() => void Linking.openURL(url)}
+                    />
+                  ) : null,
+                )}
               </View>
-            ))}
-        </Section>
+            </>
+          ) : null}
 
-        <Section step={3} style={styles.section}>
-          <GameMediaGallery game={game} />
-        </Section>
+          {game.minimum_system_requirements ? (
+            <>
+              <Text style={shared.label}>{t('Minimum requirements')}</Text>
+              <Text style={shared.body}>{game.minimum_system_requirements}</Text>
+            </>
+          ) : null}
+          {game.recommended_system_requirements ? (
+            <>
+              <Text style={shared.label}>{t('Recommended requirements')}</Text>
+              <Text style={shared.body}>{game.recommended_system_requirements}</Text>
+            </>
+          ) : null}
 
-        <Section step={4} style={styles.section}>
-          <TagSection title={t('Platforms')} tags={platforms} styles={shared} />
-          <TagSection title={t('Game modes')} tags={modes} styles={shared} />
-          <TagSection title={t('Editions')} tags={editions} styles={shared} />
-        </Section>
-
-        {links.some(([, url]) => url) ? (
-          <>
-            <Text style={shared.label}>{t('Links')}</Text>
-            <View style={shared.row}>
-              {links.map(([label, url]) =>
-                url ? (
-                  <Chip
-                    key={label}
-                    label={label}
-                    styles={shared}
-                    onPress={() => void Linking.openURL(url)}
-                  />
-                ) : null,
-              )}
-            </View>
-          </>
-        ) : null}
-
-        {game.minimum_system_requirements ? (
-          <>
-            <Text style={shared.label}>{t('Minimum requirements')}</Text>
-            <Text style={shared.body}>{game.minimum_system_requirements}</Text>
-          </>
-        ) : null}
-        {game.recommended_system_requirements ? (
-          <>
-            <Text style={shared.label}>{t('Recommended requirements')}</Text>
-            <Text style={shared.body}>{game.recommended_system_requirements}</Text>
-          </>
-        ) : null}
-
-        {children}
-      </View>
-    </Animated.ScrollView>
+          {children}
+        </View>
+      </Animated.ScrollView>
+    </KeyboardAvoidingScreen>
   );
 }
 
