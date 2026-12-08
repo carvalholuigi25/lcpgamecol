@@ -37,6 +37,7 @@ export function resolveAssetUrl(
   value: string | null | undefined,
   assetBaseUrl: string = configuredAssetBaseUrl,
 ): string | null {
+  value = value?.trim();
   if (!value) return null;
   if (/^https?:\/\//i.test(value)) return value;
   if (value.startsWith('//')) return `https:${value}`;

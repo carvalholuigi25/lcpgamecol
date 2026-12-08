@@ -1,6 +1,6 @@
 import { ScrollView } from 'react-native';
 
-import { makeStyles } from '@/components';
+import { KeyboardAvoidingScreen, makeStyles } from '@/components';
 import { PasskeysSection, TwoFactorSection } from '@/features/security';
 import { useTheme } from '@/theme';
 
@@ -9,16 +9,19 @@ export default function SecurityScreen() {
   const theme = useTheme();
   const styles = makeStyles(theme);
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={[
-        styles.container,
-        { maxWidth: 640, width: '100%', alignSelf: 'center' },
-      ]}
-      keyboardShouldPersistTaps="handled"
-    >
-      <PasskeysSection />
-      <TwoFactorSection />
-    </ScrollView>
+    <KeyboardAvoidingScreen>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={[
+          styles.container,
+          { maxWidth: 640, width: '100%', alignSelf: 'center' },
+        ]}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
+        <PasskeysSection />
+        <TwoFactorSection />
+      </ScrollView>
+    </KeyboardAvoidingScreen>
   );
 }

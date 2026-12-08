@@ -1,30 +1,49 @@
-import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   FlatList,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
+  type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { makeStyles } from '@/components';
+import { makeStyles, RemoteImage, ScalePressable } from '@/components';
 import { useTheme, type Theme } from '@/theme';
 
-import { galleryImages, gameTrailers, type Trailer } from '../media';
+import {
+  galleryImages,
+  gamePosterSources,
+  gameTrailers,
+  IMAGE_SIZES,
+  imageSources,
+  type Trailer,
+} from '../media';
 import type { Game } from '../services';
+import { TrailerPlayerModal } from './TrailerPlayerModal';
 
 const THUMB_WIDTH = 220;
 const THUMB_HEIGHT = Math.round((THUMB_WIDTH * 9) / 16);
 
-/** Horizontal strips of screenshots (tap for a full-screen viewer) and trailers. */
+/** In-app on native for YouTube and files; links (Vimeo, …) and web YouTube open outside. */
+function playsInApp(trailer: Trailer): boolean {
+  if (trailer.kind === 'file') return true;
+  return trailer.kind === 'youtube' && Platform.OS !== 'web';
+}
+
+/**
+ * Horizontal strips of screenshots (tap for a full-screen viewer) and trailers (tap to play).
+ * The whole block fades in with the page section around it; the tiles themselves are not
+ * animated on mount, since layout animations inside FlatList cells could leave them
+ * invisible on Android.
+ */
 export function GameMediaGallery({ game }: { game: Game }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -32,7 +51,16 @@ export function GameMediaGallery({ game }: { game: Game }) {
   const styles = makeGalleryStyles(theme);
   const images = galleryImages(game);
   const trailers = gameTrailers(game);
+  const poster = gamePosterSources(game);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
+  const playable = trailers.filter(playsInApp);
+  const [playerIndex, setPlayerIndex] = useState<number | null>(null);
+
+  const openTrailer = (trailer: Trailer) => {
+    const index = playable.indexOf(trailer);
+    if (index >= 0) setPlayerIndex(index);
+    else void Linking.openURL(trailer.url);
+  };
 
   if (images.length === 0 && trailers.length === 0) return null;
 
@@ -48,14 +76,19 @@ export function GameMediaGallery({ game }: { game: Game }) {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.strip}
             renderItem={({ item, index }) => (
-              <Pressable
+              <ScalePressable
                 accessibilityRole="imagebutton"
                 accessibilityLabel={`${t('Screenshots')} ${index + 1} / ${images.length}`}
                 onPress={() => setViewerIndex(index)}
-                style={({ pressed }) => pressed && styles.pressed}
+                style={styles.thumb}
               >
-                <Image source={item} style={styles.thumb} contentFit="cover" transition={150} />
-              </Pressable>
+                <RemoteImage
+                  sources={imageSources(item, [...IMAGE_SIZES.thumb])}
+                  style={styles.fill}
+                  showLoading
+                  fallback={<Unavailable label={t('Image unavailable')} styles={styles} />}
+                />
+              </ScalePressable>
             )}
           />
         </>
@@ -71,46 +104,98 @@ export function GameMediaGallery({ game }: { game: Game }) {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.strip}
             renderItem={({ item, index }) => (
-              <TrailerThumb trailer={item} label={`${t('Trailer')} ${index + 1}`} styles={styles} />
+              <TrailerThumb
+                trailer={item}
+                poster={poster}
+                label={`${t('Trailer')} ${index + 1}`}
+                inApp={playsInApp(item)}
+                onPress={() => openTrailer(item)}
+                styles={styles}
+              />
             )}
           />
         </>
       ) : null}
 
       <ImageViewer images={images} index={viewerIndex} onClose={() => setViewerIndex(null)} />
+      <TrailerPlayerModal
+        title={game.title}
+        trailers={playable}
+        poster={poster}
+        index={playerIndex}
+        onClose={() => setPlayerIndex(null)}
+      />
     </>
   );
 }
 
 function TrailerThumb({
   trailer,
+  poster,
   label,
+  inApp,
+  onPress,
   styles,
 }: {
   trailer: Trailer;
+  poster: string[];
   label: string;
+  inApp: boolean;
+  onPress: () => void;
   styles: ReturnType<typeof makeGalleryStyles>;
 }) {
-  // Trailers open in the YouTube app or the browser: inline YouTube playback needs a
-  // WebView, which is a native module that Expo Go doesn't bundle.
+  const { t } = useTranslation();
+  // The video's own preview first; without one (files, links) the game's own images.
+  const sources = [...trailer.thumbnails, ...poster];
+  const source =
+    trailer.kind === 'youtube' ? 'YouTube' : trailer.kind === 'file' ? t('Video') : t('Link');
+
   return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={label}
-      onPress={() => void Linking.openURL(trailer.url)}
-      style={({ pressed }) => pressed && styles.pressed}
+    <ScalePressable
+      accessibilityRole={inApp ? 'button' : 'link'}
+      accessibilityLabel={`${label}, ${source}`}
+      accessibilityHint={inApp ? undefined : trailer.url}
+      onPress={onPress}
+      style={styles.thumb}
     >
-      <View style={styles.thumb}>
-        {trailer.thumbnail ? (
-          <Image source={trailer.thumbnail} style={StyleSheet.absoluteFill} contentFit="cover" />
-        ) : null}
-        <View style={styles.playOverlay}>
-          <View style={styles.playButton}>
-            <Text style={styles.playIcon}>▶</Text>
+      <RemoteImage
+        sources={sources}
+        style={styles.fill}
+        showLoading
+        fallback={
+          <View style={[styles.fill, styles.dark]}>
+            <Unavailable label={t('Video')} styles={styles} dark icon="🎬" />
           </View>
+        }
+      />
+      <View style={styles.playOverlay}>
+        <View style={styles.playButton}>
+          <Text style={[styles.playIcon, inApp && styles.playNudge]}>{inApp ? '▶' : '↗'}</Text>
         </View>
       </View>
-    </Pressable>
+      <View style={styles.sourceTag}>
+        <Text style={styles.sourceTagText}>{source}</Text>
+      </View>
+    </ScalePressable>
+  );
+}
+
+function Unavailable({
+  label,
+  styles,
+  dark,
+  icon = '🖼',
+}: {
+  label: string;
+  styles: ReturnType<typeof makeGalleryStyles>;
+  dark?: boolean;
+  icon?: string;
+}) {
+  return (
+    <View style={styles.unavailable}>
+      <Text style={[styles.unavailableIcon, dark && styles.onDark]}>{icon}</Text>
+      <Text style={[styles.unavailableText, dark && styles.onDark]}>{label}</Text>
+    </View>
   );
 }
 
@@ -128,7 +213,9 @@ function ImageViewer({
   const theme = useTheme();
   const styles = makeGalleryStyles(theme);
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  // Pages are sized from the viewer's own box, not the window: on Android the modal can be
+  // shorter than the window (status / navigation bars), which pushed images off-center.
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [current, setCurrent] = useState(0);
   const [openedAt, setOpenedAt] = useState<number | null>(null);
 
@@ -138,8 +225,13 @@ function ImageViewer({
     if (index !== null) setCurrent(index);
   }
 
+  const onLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    if (width !== size?.width || height !== size?.height) setSize({ width, height });
+  };
+
   const onScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setCurrent(Math.round(event.nativeEvent.contentOffset.x / width));
+    if (size) setCurrent(Math.round(event.nativeEvent.contentOffset.x / size.width));
   };
 
   return (
@@ -148,21 +240,32 @@ function ImageViewer({
       animationType="fade"
       onRequestClose={onClose}
       supportedOrientations={['portrait', 'landscape']}
+      statusBarTranslucent
+      navigationBarTranslucent
     >
-      <View style={styles.viewer}>
-        {index !== null ? (
+      <View style={styles.viewer} onLayout={onLayout}>
+        {index !== null && size ? (
           <FlatList
-            key={width} // re-layout pages after a rotation
+            key={`${size.width}x${size.height}`} // re-layout pages after a rotation
             horizontal
             pagingEnabled
             data={images}
             keyExtractor={(url) => url}
-            initialScrollIndex={current}
-            getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+            initialScrollIndex={Math.min(current, images.length - 1)}
+            getItemLayout={(_, i) => ({ length: size.width, offset: size.width * i, index: i })}
             onMomentumScrollEnd={onScrollEnd}
             showsHorizontalScrollIndicator={false}
             renderItem={({ item }) => (
-              <Image source={item} style={{ width, height }} contentFit="contain" />
+              <View style={size}>
+                <RemoteImage
+                  // Full-screen: the largest IGDB size first, then smaller ones, then as stored.
+                  sources={imageSources(item, [...IMAGE_SIZES.full])}
+                  style={[size, styles.viewerImage]}
+                  contentFit="contain"
+                  showLoading
+                  fallback={<Unavailable label={t('Image unavailable')} styles={styles} dark />}
+                />
+              </View>
             )}
           />
         ) : null}
@@ -194,11 +297,21 @@ function makeGalleryStyles({ colors, spacing, radius, typography }: Theme) {
       borderRadius: radius.md,
       overflow: 'hidden',
       backgroundColor: colors.surface,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.border,
     },
-    pressed: { opacity: 0.8 },
+    fill: { width: '100%', height: '100%' },
+    dark: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#111' },
+    unavailable: { alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+    unavailableIcon: { fontSize: 22, opacity: 0.6, color: colors.muted },
+    unavailableText: { ...typography.caption, color: colors.muted },
+    onDark: { color: 'rgba(255,255,255,0.7)' },
     playOverlay: {
       position: 'absolute',
-      inset: 0,
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: 'rgba(0,0,0,0.25)',
@@ -211,8 +324,20 @@ function makeGalleryStyles({ colors, spacing, radius, typography }: Theme) {
       justifyContent: 'center',
       backgroundColor: 'rgba(0,0,0,0.6)',
     },
-    playIcon: { color: '#fff', fontSize: 20, marginLeft: 3 },
+    playIcon: { color: '#fff', fontSize: 20 },
+    playNudge: { marginLeft: 3 },
+    sourceTag: {
+      position: 'absolute',
+      left: spacing.sm,
+      bottom: spacing.sm,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 2,
+      borderRadius: radius.pill,
+      backgroundColor: 'rgba(0,0,0,0.65)',
+    },
+    sourceTagText: { ...typography.caption, color: '#fff', fontWeight: '600' },
     viewer: { flex: 1, backgroundColor: '#000' },
+    viewerImage: { backgroundColor: '#000' },
     viewerBar: {
       position: 'absolute',
       left: spacing.lg,

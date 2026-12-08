@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { NetworkError, onSessionExpired } from '@/api';
+import { clearGamesOfflineCache } from '@/features/games/offlineCache';
 
 import { startOAuth } from './oauth';
 import { getPasskey } from './passkeys';
@@ -72,16 +73,29 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // A refresh that fails anywhere in the app ends the session.
-  useEffect(() => onSessionExpired(() => setState(signedOut)), []);
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        setState(signedOut);
+        void clearGamesOfflineCache();
+      }),
+    [],
+  );
 
   const signIn = useCallback(async (username: string, password: string) => {
     const result = await authService.login(username, password);
-    if (result.kind === 'signedIn') setState({ status: 'signedIn', user: await loadUser() });
+    if (result.kind === 'signedIn') {
+      await clearGamesOfflineCache();
+      setState({ status: 'signedIn', user: await loadUser() });
+    }
     return result;
   }, []);
 
   const finish = useCallback(async (result: LoginResult) => {
-    if (result.kind === 'signedIn') setState({ status: 'signedIn', user: await loadUser() });
+    if (result.kind === 'signedIn') {
+      await clearGamesOfflineCache();
+      setState({ status: 'signedIn', user: await loadUser() });
+    }
     return result;
   }, []);
 
@@ -106,6 +120,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await authService.logout();
+    await clearGamesOfflineCache();
     setState(signedOut);
   }, []);
 

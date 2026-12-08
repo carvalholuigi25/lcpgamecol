@@ -260,7 +260,6 @@ function Manage({
               disabled={isAdminAccount || busy === 'permissions'}
               onValueChange={() => setGrants((g) => toggle(g, permission.key))}
               trackColor={{ true: theme.colors.primary, false: theme.colors.border }}
-              {...(Platform.OS === 'android' ? { thumbColor: theme.colors.surface } : {})}
             />
           </View>
         ))}

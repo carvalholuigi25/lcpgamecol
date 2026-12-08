@@ -1,7 +1,15 @@
 import { api } from '@/api';
 
 import { setFavorite, setWishlisted } from './lists';
-import { galleryImages, gameTrailers, youtubeId } from './media';
+import {
+  galleryImages,
+  gamePosterSources,
+  gameTrailers,
+  igdbImageSize,
+  imageSources,
+  trailerKind,
+  youtubeId,
+} from './media';
 import {
   htmlToText,
   reportReview,
@@ -37,12 +45,76 @@ describe('galleryImages / gameTrailers', () => {
     expect(gameTrailers({ trailers: [], trailer_url: 'https://youtu.be/PIF_fqFZEuk' })).toEqual([
       {
         url: 'https://youtu.be/PIF_fqFZEuk',
-        thumbnail: 'https://img.youtube.com/vi/PIF_fqFZEuk/hqdefault.jpg',
+        thumbnails: [
+          'https://i.ytimg.com/vi/PIF_fqFZEuk/hq720.jpg',
+          'https://i.ytimg.com/vi/PIF_fqFZEuk/mqdefault.jpg',
+          'https://i.ytimg.com/vi/PIF_fqFZEuk/hqdefault.jpg',
+        ],
+        kind: 'youtube',
+        youtubeId: 'PIF_fqFZEuk',
       },
     ]);
     expect(gameTrailers({ trailers: ['https://example.com/t.mp4'], trailer_url: '' })).toEqual([
-      { url: 'https://example.com/t.mp4', thumbnail: null },
+      { url: 'https://example.com/t.mp4', thumbnails: [], kind: 'file', youtubeId: null },
     ]);
+  });
+
+  it('resolves uploaded trailer files against the asset server', () => {
+    const [trailer] = gameTrailers({ trailers: ['/uploads/trailer.mp4'], trailer_url: '' });
+    expect(trailer!.kind).toBe('file');
+    expect(trailer!.url).toMatch(/^https?:\/\/.+\/uploads\/trailer\.mp4$/);
+  });
+});
+
+describe('gamePosterSources', () => {
+  it('lists wide images first, then the cover, resolved and without repeats', () => {
+    expect(
+      gamePosterSources({
+        screenshot_url: 'https://a/1.jpg',
+        screenshots: ['https://a/1.jpg', 'https://a/2.jpg', ''],
+        image_url: null,
+        cover_image_url: '//images.igdb.com/c.jpg',
+      }),
+    ).toEqual(['https://a/1.jpg', 'https://a/2.jpg', 'https://images.igdb.com/c.jpg']);
+    expect(
+      gamePosterSources({
+        screenshot_url: '',
+        screenshots: [],
+        image_url: '',
+        cover_image_url: '',
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('IGDB image sizes', () => {
+  const shot = 'https://images.igdb.com/igdb/image/upload/t_screenshot_med_2x/sc1.jpg';
+
+  it('swaps the size of IGDB images and leaves other hosts alone', () => {
+    expect(igdbImageSize(shot, '1080p')).toBe(
+      'https://images.igdb.com/igdb/image/upload/t_1080p/sc1.jpg',
+    );
+    expect(igdbImageSize('https://cdn.test/t_thumb/a.jpg', '1080p')).toBeNull();
+  });
+
+  it('tries the sizes first and always ends with the stored URL', () => {
+    expect(imageSources(shot, ['1080p', 'screenshot_med_2x'])).toEqual([
+      'https://images.igdb.com/igdb/image/upload/t_1080p/sc1.jpg',
+      shot,
+    ]);
+    expect(imageSources('https://cdn.test/a.jpg', ['1080p'])).toEqual(['https://cdn.test/a.jpg']);
+  });
+});
+
+describe('trailerKind', () => {
+  it('plays YouTube and video files in the app, and opens everything else', () => {
+    expect(trailerKind('https://youtu.be/PIF_fqFZEuk')).toBe('youtube');
+    expect(trailerKind('https://cdn.test/a.MP4?sig=1')).toBe('file');
+    expect(trailerKind('https://cdn.test/live/master.m3u8')).toBe('file');
+    expect(trailerKind('https://cdn.test/a.webm#t=3')).toBe('file');
+    expect(trailerKind('uploads/clip')).toBe('file');
+    expect(trailerKind('https://vimeo.com/123')).toBe('external');
+    expect(trailerKind('https://example.com/mp4-trailers')).toBe('external');
   });
 });
 

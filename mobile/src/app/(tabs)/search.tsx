@@ -18,6 +18,7 @@ import {
   GAME_GENRES,
   GAME_PLATFORMS,
   GAME_SORTS,
+  OfflineNotice,
   GameListItem,
   hasFilters,
   useGamesList,
@@ -285,8 +286,18 @@ function GameResults({
   const styles = makeScreenStyles(theme);
   const sortOption = GAME_SORTS[query.sortIndex] ?? GAME_SORTS[0]!;
   const order = query.order === 'default' ? sortOption.order : query.order;
-  const { items, status, error, refreshing, loadingMore, hasMore, refresh, retry, loadMore } =
-    useGamesList({ search, sort: sortOption.sort, order, filters: query.filters });
+  const {
+    items,
+    status,
+    error,
+    refreshing,
+    loadingMore,
+    hasMore,
+    fromCache,
+    refresh,
+    retry,
+    loadMore,
+  } = useGamesList({ search, sort: sortOption.sort, order, filters: query.filters });
 
   if (status === 'loading') return <Spinner />;
   if (status === 'error') {
@@ -307,16 +318,21 @@ function GameResults({
       removeClippedSubviews
       ItemSeparatorComponent={() => <View style={styles.gameSeparator} />}
       ListHeaderComponent={
-        items.length ? (
-          <Text style={[shared.muted, styles.count]}>
-            {search
-              ? hasMore
-                ? t('Results for “{query}”', { query: search })
-                : t('{count} results for “{query}”', { count: items.length, query: search })
-              : hasMore
-                ? t('Matching games')
-                : t('{count} matching games', { count: items.length })}
-          </Text>
+        items.length || fromCache ? (
+          <View>
+            {fromCache ? <OfflineNotice error={error} /> : null}
+            {items.length ? (
+              <Text style={[shared.muted, styles.count]}>
+                {search
+                  ? hasMore
+                    ? t('Results for “{query}”', { query: search })
+                    : t('{count} results for “{query}”', { count: items.length, query: search })
+                  : hasMore
+                    ? t('Matching games')
+                    : t('{count} matching games', { count: items.length })}
+              </Text>
+            ) : null}
+          </View>
         ) : undefined
       }
       ListFooterComponent={

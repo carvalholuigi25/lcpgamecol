@@ -9,8 +9,8 @@ const marker = '// Keep native CMake builds working with long Windows paths';
 //     fails with "ninja: error: mkdir(...): No such file or directory" once
 //     object paths exceed 260 chars (e.g. react-native-reanimated).
 //     Override with the ANDROID_CMAKE_VERSION env var if needed.
-const withShortWindowsCmakePaths = config =>
-  withProjectBuildGradle(config, config => {
+const withShortWindowsCmakePaths = (config) =>
+  withProjectBuildGradle(config, (config) => {
     const { contents } = config.modResults;
     if (contents.includes(marker)) {
       return config;

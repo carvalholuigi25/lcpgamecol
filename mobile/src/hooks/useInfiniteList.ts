@@ -8,6 +8,8 @@ export type ListPage<T> = {
   total: number | null;
   /** Whether another page may exist. */
   more: boolean;
+  /** The page was loaded from persistent storage rather than the API. */
+  fromCache?: boolean;
 };
 
 type ListState<T> = {
@@ -20,6 +22,7 @@ type ListState<T> = {
   error: string | null;
   refreshing: boolean;
   loadingMore: boolean;
+  fromCache: boolean;
 };
 
 function emptyState<T>(key: string): ListState<T> {
@@ -32,6 +35,7 @@ function emptyState<T>(key: string): ListState<T> {
     error: null,
     refreshing: false,
     loadingMore: false,
+    fromCache: false,
   };
 }
 
@@ -55,6 +59,7 @@ export function useInfiniteList<T>(
   paramsKey: string,
   fetchPage: (skip: number, signal: AbortSignal) => Promise<ListPage<T>>,
   idOf: (item: T) => string | number,
+  readCachedPage?: (skip: number) => Promise<ListPage<T> | null>,
 ) {
   const [reload, setReload] = useState(0);
   const key = `${paramsKey}#${reload}`;
@@ -64,17 +69,36 @@ export function useInfiniteList<T>(
   // First page whenever the params (or the reload counter) change.
   useEffect(() => {
     const controller = new AbortController();
+    let requestSettled = false;
     moreController.current?.abort();
+    if (readCachedPage) {
+      readCachedPage(0)
+        .then((page) => {
+          if (!page || controller.signal.aborted || requestSettled) return;
+          setState({ ...emptyState<T>(key), ...page, refreshing: true, fromCache: true });
+        })
+        .catch((error: unknown) => {
+          console.warn('[offline-cache] Could not read a cached list page.', error);
+        });
+    }
     fetchPage(0, controller.signal)
-      .then((page) => setState({ ...emptyState<T>(key), ...page }))
+      .then((page) => {
+        requestSettled = true;
+        setState({ ...emptyState<T>(key), ...page });
+      })
       .catch((error: unknown) => {
+        requestSettled = true;
         if (controller.signal.aborted) return;
         setState((s) => ({
           ...s,
+          ...(s.key === key && s.fromCache ? { refreshing: false } : {}),
           // A failed pull-to-refresh keeps the items already on screen.
-          ...(s.refreshing ? {} : { ...emptyState<T>(key), failed: true }),
+          ...(s.refreshing || (s.key === key && s.fromCache)
+            ? {}
+            : { ...emptyState<T>(key), failed: true }),
           key,
-          error: messageOf(error),
+          error:
+            error instanceof NetworkError && s.key === key && s.fromCache ? null : messageOf(error),
           refreshing: false,
         }));
       });
@@ -126,6 +150,7 @@ export function useInfiniteList<T>(
                 total: page.total,
                 more: page.more,
                 loadingMore: false,
+                fromCache: s.fromCache || !!page.fromCache,
               },
         ),
       )
@@ -143,6 +168,7 @@ export function useInfiniteList<T>(
     refreshing,
     loadingMore,
     hasMore: more,
+    fromCache: state.fromCache,
     refresh,
     retry,
     loadMore,

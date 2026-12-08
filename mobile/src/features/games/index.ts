@@ -2,6 +2,7 @@ export { GameCard } from './components/GameCard';
 export { GameDetailsView } from './components/GameDetailsView';
 export { GameListActions } from './components/GameListActions';
 export { GameMediaGallery } from './components/GameMediaGallery';
+export { OfflineNotice } from './components/OfflineNotice';
 export { GameReviews } from './components/GameReviews';
 export { GAME_ROW_HEIGHT, GameListItem } from './components/GameListItem';
 export { GameBadgePill, GameBadgeRow } from './components/GameBadges';

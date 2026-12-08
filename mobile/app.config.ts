@@ -1,4 +1,11 @@
 import type { ExpoConfig } from 'expo/config';
+import { version } from './package.json';
+
+const getVersion = () => {
+  // The version is set in .env files and read by the app through process.env in src/config.ts.
+  // It is also set in package.json, which is read here. The app uses the first non-empty value.
+  return process.env.VERSION ?? version ?? '1.0.0';
+};
 
 // The API address comes from EXPO_PUBLIC_API_URL (see .env.example). The app reads it
 // through process.env in src/config.ts; it is repeated in `extra` so tools that inspect
@@ -7,7 +14,7 @@ const config: ExpoConfig = {
   name: 'lcpgamecol',
   slug: 'lcpgamecolwapp',
   scheme: 'lcpgamecol',
-  version: '1.0.0',
+  version: getVersion(),
   orientation: 'portrait',
   icon: './assets/icon.png',
   // "automatic" lets the app follow the system light/dark setting.
@@ -42,6 +49,7 @@ const config: ExpoConfig = {
     'expo-router',
     ['expo-localization', { supportedLocales: ['en', 'pt', 'de', 'fr', 'it', 'es', 'ja', 'hu'] }],
     'expo-secure-store',
+    'expo-sqlite',
     // Native splash shown before JS loads; matches the in-app splash (src/app/index.tsx)
     // and the theme background tokens (src/theme/tokens.ts).
     [
@@ -55,12 +63,19 @@ const config: ExpoConfig = {
       },
     ],
     'expo-image',
+    // Game trailers that are video files play in-app with custom controls
+    // (src/features/video); YouTube trailers use react-native-webview, which needs no plugin.
+    'expo-video',
     // Google / Microsoft sign-in opens in an auth session (src/auth/oauth.ts).
     'expo-web-browser',
     [
       'expo-build-properties',
       {
         android: {
+          // The API (and uploaded images / videos) is plain http on the LAN in development and
+          // in the APKs built for the phone (EXPO_PUBLIC_API_URL); Android 9+ blocks http in
+          // release builds unless this is set. Drop it once the API is served over https.
+          usesCleartextTraffic: true,
           compileSdkVersion: 37,
           targetSdkVersion: 36,
           buildToolsVersion: '37.0.0',

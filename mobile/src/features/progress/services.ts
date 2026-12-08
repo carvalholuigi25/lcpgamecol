@@ -64,6 +64,22 @@ export const tierColors: Record<AchievementTier, string> = {
   platinum: '#5fc4d1',
 };
 
+/**
+ * Tier label colors. The bright tier colors read well on dark themes but fall to about
+ * 2:1 on the light themes' near-white cards, so light themes get darker shades that keep
+ * at least 5:1 there (WCAG AA for small text).
+ */
+const tierTextColorsLight: Record<AchievementTier, string> = {
+  bronze: '#8f5220',
+  silver: '#59636e',
+  gold: '#8a6200',
+  platinum: '#16717d',
+};
+
+export function tierTextColor(tier: AchievementTier, scheme: 'light' | 'dark'): string {
+  return scheme === 'light' ? tierTextColorsLight[tier] : tierColors[tier];
+}
+
 /** Unlocked first (newest first), then the closest to unlocking. */
 export function sortAchievements(items: Achievement[]): Achievement[] {
   return [...items].sort((a, b) => {

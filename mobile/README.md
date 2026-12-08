@@ -15,6 +15,13 @@ npm start                    # or: npm run web / npm run android / npm run ios
 Start the backend from the repository root (`npm run startapp`). The Expo web dev server
 (`http://localhost:8081`) is in the backend's default `CORS_ORIGINS`.
 
+## Offline game browsing
+
+Game lists, search results and game details are saved on-device and shown immediately on
+later visits while the app refreshes them from the API. Only previously loaded pages and
+searches are available offline; edits and other actions still require a connection. The
+saved game data is cleared when you sign out.
+
 ## Checks
 
 ```bash

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Button, Chip, Loading, makeStyles, Pill } from '@/components';
+import { Button, Chip, KeyboardAvoidingScreen, Loading, makeStyles, Pill } from '@/components';
 import {
   ActionButton,
   confirmAction,
@@ -48,54 +48,57 @@ export default function FeedbackScreen() {
   const total = FEEDBACK_STATUSES.reduce((sum, key) => sum + data.counts[key], 0);
 
   return (
-    <FlatList
-      style={shared.screen}
-      contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
-      data={data.items}
-      keyExtractor={(item) => String(item.id)}
-      refreshing={refreshing}
-      onRefresh={refresh}
-      keyboardShouldPersistTaps="handled"
-      ListHeaderComponent={
-        <View style={{ gap: theme.spacing.sm }}>
-          <View style={shared.row}>
-            {FEEDBACK_STATUSES.map((key) => (
+    <KeyboardAvoidingScreen>
+      <FlatList
+        style={shared.screen}
+        contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
+        data={data.items}
+        keyExtractor={(item) => String(item.id)}
+        refreshing={refreshing}
+        onRefresh={refresh}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        ListHeaderComponent={
+          <View style={{ gap: theme.spacing.sm }}>
+            <View style={shared.row}>
+              {FEEDBACK_STATUSES.map((key) => (
+                <Chip
+                  key={key}
+                  label={`${t(FEEDBACK_STATUS_LABELS[key])} (${data.counts[key]})`}
+                  selected={status === key}
+                  onPress={() => setStatus(key)}
+                  styles={shared}
+                />
+              ))}
               <Chip
-                key={key}
-                label={`${t(FEEDBACK_STATUS_LABELS[key])} (${data.counts[key]})`}
-                selected={status === key}
-                onPress={() => setStatus(key)}
+                label={`${t('All')} (${total})`}
+                selected={status === null}
+                onPress={() => setStatus(null)}
                 styles={shared}
               />
-            ))}
-            <Chip
-              label={`${t('All')} (${total})`}
-              selected={status === null}
-              onPress={() => setStatus(null)}
-              styles={shared}
-            />
+            </View>
+            {!data.email_enabled ? (
+              <Text style={shared.muted}>
+                {t('Email is not set up: replies are only shown in the app.')}
+              </Text>
+            ) : null}
           </View>
-          {!data.email_enabled ? (
-            <Text style={shared.muted}>
-              {t('Email is not set up: replies are only shown in the app.')}
-            </Text>
-          ) : null}
-        </View>
-      }
-      renderItem={({ item }) => (
-        <FeedbackItem
-          item={item}
-          expanded={expanded === item.id}
-          onToggle={() => setExpanded((id) => (id === item.id ? null : item.id))}
-          onChanged={refresh}
-        />
-      )}
-      ListEmptyComponent={
-        <View style={[shared.centered, { paddingTop: theme.spacing.xxl }]}>
-          <Text style={shared.muted}>{t('No feedback here.')}</Text>
-        </View>
-      }
-    />
+        }
+        renderItem={({ item }) => (
+          <FeedbackItem
+            item={item}
+            expanded={expanded === item.id}
+            onToggle={() => setExpanded((id) => (id === item.id ? null : item.id))}
+            onChanged={refresh}
+          />
+        )}
+        ListEmptyComponent={
+          <View style={[shared.centered, { paddingTop: theme.spacing.xxl }]}>
+            <Text style={shared.muted}>{t('No feedback here.')}</Text>
+          </View>
+        }
+      />
+    </KeyboardAvoidingScreen>
   );
 }
 

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { NetworkError } from '@/api';
+
+import { gamesPageCacheKey, readCachedGamesPage, saveCachedGamesPage } from '../offlineCache';
 import {
   errorMessage,
   fetchGamesPage,
@@ -25,6 +28,7 @@ type PageState = {
   /** Whether a next page exists (known from the total, or guessed from a full page). */
   hasNext: boolean;
   error: string | null;
+  fromCache: boolean;
 };
 
 /** Pages to show around the current one: 1 … 4 5 [6] 7 8 … 20 (null = gap). */
@@ -70,28 +74,73 @@ export function useGamesPage({ sort, order, search = '', pageSize }: Params) {
       signal: controller.signal,
     };
     const title = search.trim();
-    const request = title
-      ? searchGames({ ...query, title }).then((items) => ({
-          items,
-          total: null,
-          hasNext: items.length === pageSize,
-        }))
-      : fetchGamesPage(query).then((result) => ({
-          items: result.items,
-          total: result.total,
-          hasNext: skip + result.items.length < result.total,
-        }));
-    request
-      .then((result) => setState({ key, ...result, error: null }))
-      .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        setState((s) => ({
+    const cacheKey = gamesPageCacheKey(filtersKey, skip);
+    let requestSettled = false;
+    const request = (async (): Promise<Omit<PageState, 'key' | 'error'>> => {
+      try {
+        const result = title
+          ? await searchGames({ ...query, title }).then((items) => ({
+              items,
+              total: null,
+              hasNext: items.length === pageSize,
+            }))
+          : await fetchGamesPage(query).then((page) => ({
+              items: page.items,
+              total: page.total,
+              hasNext: skip + page.items.length < page.total,
+            }));
+        const page = { ...result, fromCache: false };
+        await saveCachedGamesPage(cacheKey, {
+          items: page.items,
+          total: page.total,
+          more: page.hasNext,
+        });
+        return page;
+      } catch (error) {
+        if (!(error instanceof NetworkError)) throw error;
+        const cached = await readCachedGamesPage(cacheKey);
+        if (cached) return { ...cached, hasNext: cached.more, fromCache: true };
+        throw error;
+      }
+    })();
+
+    readCachedGamesPage(cacheKey)
+      .then((cached) => {
+        if (!cached || controller.signal.aborted || requestSettled) return;
+        setState({
           key,
-          items: refreshing && s ? s.items : [],
-          total: s?.total ?? null,
-          hasNext: false,
-          error: errorMessage(error),
-        }));
+          items: cached.items,
+          total: cached.total,
+          hasNext: cached.more,
+          error: null,
+          fromCache: true,
+        });
+        setRefreshing(true);
+      })
+      .catch((error: unknown) => {
+        console.warn('[offline-cache] Could not read a cached games page.', error);
+      });
+    request
+      .then((result) => {
+        requestSettled = true;
+        setState({ key, ...result, error: null });
+      })
+      .catch((error: unknown) => {
+        requestSettled = true;
+        if (controller.signal.aborted) return;
+        setState((s) => {
+          const currentPage = s?.key.startsWith(`${filtersKey}#${current}#`) ?? false;
+          const cachedPage = error instanceof NetworkError && s?.key === key && s.fromCache;
+          const keepVisiblePage = currentPage && (refreshing || cachedPage);
+          return {
+            key,
+            items: keepVisiblePage && s ? s.items : [],
+            total: keepVisiblePage ? (s?.total ?? null) : null,
+            hasNext: keepVisiblePage ? (s?.hasNext ?? false) : false,
+            error: cachedPage ? null : errorMessage(error),
+            fromCache: keepVisiblePage && !!s?.fromCache,
+          };
+        });
       })
       .finally(() => !controller.signal.aborted && setRefreshing(false));
     return () => controller.abort();
@@ -127,6 +176,7 @@ export function useGamesPage({ sort, order, search = '', pageSize }: Params) {
     status: (!shown ? 'loading' : shown.error && !shown.items.length ? 'error' : 'ready') as
       'loading' | 'ready' | 'error',
     error: shown?.error ?? null,
+    fromCache: shown?.fromCache ?? false,
     refreshing,
     goTo,
     refresh,

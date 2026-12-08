@@ -26,6 +26,10 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{t('Search')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="news">
+        <NativeTabs.Trigger.Label>{t('News')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="newspaper.fill" md="newspaper" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Label>{t('Settings')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="gear" md="settings" />

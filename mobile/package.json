@@ -1,6 +1,6 @@
 {
   "name": "lcpgamecolwapp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "main": "expo-router/entry",
   "dependencies": {
     "expo": "~58.1.0",
@@ -14,10 +14,12 @@
     "expo-router": "~58.0.33",
     "expo-secure-store": "~58.0.3",
     "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-updates": "~58.0.23",
+    "expo-video": "~58.0.14",
     "expo-web-browser": "~58.1.0",
     "i18next": "^27.2.4",
     "react": "19.3.0",
@@ -30,6 +32,7 @@
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
     "react-native-web": "^0.21.4",
+    "react-native-webview": "14.0.1",
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
@@ -53,16 +56,19 @@
     "ios": "expo run:ios",
     "android:apk": "node scripts/android/build-apk.mjs",
     "android:apk:release": "cross-env NODE_ENV=production RELEASE_CHANNEL=production node scripts/android/build-apk.mjs --release",
+    "android:apk:debug": "cross-env NODE_ENV=development RELEASE_CHANNEL=development node scripts/android/build-apk.mjs --debug",
+    "android:apk:emulator": "cross-env NODE_ENV=development RELEASE_CHANNEL=development node scripts/android/build-apk.mjs --debug",
+    "android:apk:device": "cross-env NODE_ENV=production RELEASE_CHANNEL=production node scripts/android/build-apk.mjs --release",
     "android:sha256": "node scripts/android/sha256.mjs",
     "android:clearcache": "cd scripts && ./clear-cache.bat",
-    "android:clearcache2": "cd scripts && ./clear-cache.sh",
-    "android-map-localhost": "adb kill-server && adb start-server && adb reverse --remove-all && adb reverse tcp:8000 tcp:8000 && adb reverse tcp:8001 tcp:8001",
+    "android:clearcache:bash": "cd scripts && ./clear-cache.sh",
+    "android-map-localhost": "adb reverse --remove-all && adb reverse tcp:8000 tcp:8000 && adb reverse tcp:8001 tcp:8001",
     "web": "expo start --web",
     "lint": "expo lint",
     "startdev": "expo start --dev-client",
     "startwocache": "npm start -- --reset-cache",
     "startandroidscr": "cd scripts && startandroid.bat",
-    "startandroidscrsh": "cd scripts && ./startandroid.sh",
+    "startandroidscr:bash": "cd scripts && ./startandroid.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
@@ -74,6 +80,10 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "resolver": "react-native-reanimated/jest/resolver",
+    "setupFiles": [
+      "<rootDir>/jest.setup.tsx"
+    ],
     "testMatch": [
       "<rootDir>/src/**/*.test.ts?(x)"
     ]
