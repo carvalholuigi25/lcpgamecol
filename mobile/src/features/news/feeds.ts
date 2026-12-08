@@ -17,6 +17,14 @@ export const NEWS_SOURCES: readonly NewsSource[] = [
   { id: 'nintendolife', name: 'Nintendo Life', url: 'https://www.nintendolife.com/feeds/latest' },
   { id: 'pushsquare', name: 'Push Square', url: 'https://www.pushsquare.com/feeds/latest' },
   { id: 'psblog', name: 'PlayStation Blog', url: 'https://blog.playstation.com/feed/' },
+  // Portuguese (Portugal) sites.
+  {
+    id: 'instantgamingpt',
+    name: 'Instant Gaming PT',
+    url: 'https://news.instant-gaming.com/pt/rss.xml',
+  },
+  { id: 'eurogamerpt', name: 'Eurogamer PT', url: 'https://www.eurogamer.pt/feed' },
+  { id: 'ignpt', name: 'IGN PT', url: 'https://pt.ign.com/feed.xml' },
 ];
 
 /** Chip that merges every source, newest first. */

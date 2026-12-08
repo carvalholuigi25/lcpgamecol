@@ -1433,6 +1433,8 @@
   "Showing saved news from this device.": "Affichage des actualités enregistrées sur cet appareil.",
   "Could not load: {sources}": "Chargement impossible : {sources}",
   "No news found.": "Aucune actualité trouvée.",
+  "Search news": "Rechercher dans les actualités",
+  "No news matches “{query}”": "Aucune actualité ne correspond à « {query} »",
   "{count} min ago": "il y a {count} min",
   "{count} h ago": "il y a {count} h",
   "Play": "Lire",

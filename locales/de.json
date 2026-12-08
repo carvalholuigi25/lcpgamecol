@@ -1433,6 +1433,8 @@
   "Showing saved news from this device.": "Auf diesem Gerät gespeicherte News werden angezeigt.",
   "Could not load: {sources}": "Konnte nicht geladen werden: {sources}",
   "No news found.": "Keine News gefunden.",
+  "Search news": "News durchsuchen",
+  "No news matches “{query}”": "Keine News passen zu „{query}“",
   "{count} min ago": "vor {count} Min.",
   "{count} h ago": "vor {count} Std.",
   "Play": "Abspielen",

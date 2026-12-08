@@ -1,13 +1,15 @@
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   FlatList,
   Linking,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
   type ListRenderItem,
 } from 'react-native';
@@ -19,9 +21,11 @@ import {
   NEWS_SOURCES,
   NewsListItem,
   findSource,
+  searchNews,
   useNews,
   type NewsItem,
 } from '@/features/news';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { readPreference, writePreference } from '@/storage/preferences';
 import { useTheme, type Theme } from '@/theme';
 
@@ -32,7 +36,8 @@ function savedSource(): string {
   return saved && findSource(saved) ? saved : ALL_SOURCES;
 }
 
-// Latest gaming news from public RSS feeds, all sources merged or one at a time.
+// Latest gaming news from public RSS feeds, all sources merged or one at a time, with a
+// search over the loaded articles.
 export default function NewsScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -40,6 +45,9 @@ export default function NewsScreen() {
   const styles = makeScreenStyles(theme);
   const [sourceId, setSourceIdState] = useState(savedSource);
   const { data, error, loading, refreshing, refresh, retry } = useNews(sourceId);
+  const [query, setQuery] = useState('');
+  const search = useDebouncedValue(query.trim(), 200);
+  const items = useMemo(() => (data ? searchNews(data.items, search) : []), [data, search]);
 
   const setSourceId = (next: string) => {
     setSourceIdState(next);
@@ -89,12 +97,14 @@ export default function NewsScreen() {
         : null;
     body = (
       <FlatList
-        data={data.items}
+        data={items}
         keyExtractor={keyExtractor}
         renderItem={renderItem}
         refreshing={refreshing}
         onRefresh={refresh}
         removeClippedSubviews
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         initialNumToRender={10}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListHeaderComponent={
@@ -107,7 +117,12 @@ export default function NewsScreen() {
         ListFooterComponent={<View style={styles.footer} />}
         ListEmptyComponent={
           <View style={[shared.centered, styles.empty]}>
-            <Text style={shared.title}>{t('No news found.')}</Text>
+            <Text style={[shared.title, styles.center]}>
+              {search ? t('No news matches “{query}”', { query: search }) : t('No news found.')}
+            </Text>
+            {search ? (
+              <Button label={t('Clear search')} variant="secondary" onPress={() => setQuery('')} />
+            ) : null}
           </View>
         }
       />
@@ -120,6 +135,33 @@ export default function NewsScreen() {
         <Text style={[shared.heading, styles.heading]} accessibilityRole="header">
           {t('Game news')}
         </Text>
+        <View style={styles.searchBox}>
+          <Text style={styles.searchIcon} accessibilityElementsHidden>
+            ⌕
+          </Text>
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('Search news')}
+            placeholderTextColor={theme.colors.muted}
+            accessibilityLabel={t('Search news')}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            style={styles.searchInput}
+            testID="news-search-input"
+          />
+          {query ? (
+            <Pressable
+              onPress={() => setQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel={t('Clear search')}
+              hitSlop={12}
+            >
+              <Text style={styles.searchIcon}>✕</Text>
+            </Pressable>
+          ) : null}
+        </View>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -142,7 +184,7 @@ export default function NewsScreen() {
   );
 }
 
-function makeScreenStyles({ colors, spacing, radius }: Theme) {
+function makeScreenStyles({ colors, spacing, radius, typography }: Theme) {
   return StyleSheet.create({
     toolbar: {
       gap: spacing.sm,
@@ -152,6 +194,19 @@ function makeScreenStyles({ colors, spacing, radius }: Theme) {
       borderBottomColor: colors.border,
     },
     heading: { paddingHorizontal: spacing.lg },
+    searchBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginHorizontal: spacing.lg,
+      paddingHorizontal: spacing.md,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    searchIcon: { ...typography.body, color: colors.muted },
+    searchInput: { ...typography.body, flex: 1, color: colors.text, paddingVertical: spacing.sm },
     chips: { gap: spacing.sm, paddingHorizontal: spacing.lg },
     center: { textAlign: 'center' },
     notice: {

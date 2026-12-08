@@ -1434,6 +1434,8 @@
   "Showing saved news from this device.": "Az eszközön mentett hírek láthatók.",
   "Could not load: {sources}": "Nem sikerült betölteni: {sources}",
   "No news found.": "Nincsenek hírek.",
+  "Search news": "Hírek keresése",
+  "No news matches “{query}”": "Nincs a(z) „{query}” keresésnek megfelelő hír",
   "{count} min ago": "{count} perce",
   "{count} h ago": "{count} órája",
   "Play": "Lejátszás",

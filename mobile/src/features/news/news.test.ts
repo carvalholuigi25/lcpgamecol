@@ -1,7 +1,8 @@
 import { getOfflineValue, setOfflineValue } from '@/storage/offlineCache';
 
-import { ALL_SOURCES, NEWS_SOURCES } from './feeds';
+import { ALL_SOURCES, NEWS_SOURCES, findSource } from './feeds';
 import { decodeEntities, htmlToText, mergeNews, parseFeed, type NewsItem } from './parseFeed';
+import { searchNews } from './search';
 import { fetchNews } from './services';
 
 jest.mock('@/storage/offlineCache', () => ({
@@ -115,8 +116,64 @@ describe('text helpers', () => {
     );
   });
 
+  it('decodes the accented letters Portuguese feeds escape, keeping their case', () => {
+    expect(decodeEntities('f&atilde;s pr&oacute;ximas s&eacute;rie &Ccedil;&Atilde;O &ordm;')).toBe(
+      'fãs próximas série ÇÃO º',
+    );
+  });
+
   it('strips tags and collapses whitespace', () => {
     expect(htmlToText('<p>a</p>\n\n<p>b<br/>c</p><script>x()</script>')).toBe('a b c');
+  });
+});
+
+describe('sources', () => {
+  it('include the Portuguese sites', () => {
+    expect(findSource('instantgamingpt')?.url).toBe('https://news.instant-gaming.com/pt/rss.xml');
+    expect(findSource('eurogamerpt')?.url).toBe('https://www.eurogamer.pt/feed');
+    expect(findSource('ignpt')?.url).toBe('https://pt.ign.com/feed.xml');
+  });
+
+  it('have unique ids', () => {
+    const ids = NEWS_SOURCES.map((source) => source.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).not.toContain(ALL_SOURCES);
+  });
+});
+
+describe('searchNews', () => {
+  const article = (id: string, extra: Partial<NewsItem>): NewsItem => ({
+    id,
+    sourceId: 'ignpt',
+    title: '',
+    link: `https://example.com/${id}`,
+    summary: '',
+    imageUrl: null,
+    publishedAt: null,
+    author: null,
+    ...extra,
+  });
+  const items = [
+    article('a', { title: 'Novo jogo de Ação da Capcom', author: 'Bruno Galvão' }),
+    article('b', { title: 'Pokémon review', summary: 'A great handheld game' }),
+    article('c', { title: 'Patch notes', sourceId: 'eurogamerpt' }),
+  ];
+  const ids = (query: string) => searchNews(items, query).map((item) => item.id);
+
+  it('returns everything for an empty query', () => {
+    expect(searchNews(items, '  ')).toBe(items);
+  });
+
+  it('ignores case and accents', () => {
+    expect(ids('acao')).toEqual(['a']);
+    expect(ids('POKEMON')).toEqual(['b']);
+    expect(ids('galvao')).toEqual(['a']);
+  });
+
+  it('needs every word, in any order, across title, summary, author and source', () => {
+    expect(ids('handheld pokemon')).toEqual(['b']);
+    expect(ids('pokemon capcom')).toEqual([]);
+    expect(ids('eurogamer pt')).toEqual(['c']);
   });
 });
 

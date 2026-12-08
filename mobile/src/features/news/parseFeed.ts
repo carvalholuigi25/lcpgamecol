@@ -33,7 +33,24 @@ const NAMED_ENTITIES: Record<string, string> = {
   copy: '©',
   reg: '®',
   trade: '™',
+  euro: '€',
+  bull: '•',
 };
+
+// HTML's names for U+00A0–U+00FF (Latin-1), in code point order: the accented letters
+// Portuguese, Spanish and French feeds escape (&atilde;, &ccedil;, &Eacute;…).
+const LATIN1_NAMES = (
+  'nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr ' +
+  'deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 ' +
+  'iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml ' +
+  'Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash ' +
+  'Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ' +
+  'ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc ' +
+  'otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml'
+).split(' ');
+LATIN1_NAMES.forEach((name, index) => {
+  NAMED_ENTITIES[name] ??= String.fromCharCode(0xa0 + index);
+});
 
 export function decodeEntities(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, entity: string) => {
@@ -46,7 +63,8 @@ export function decodeEntities(text: string): string {
         ? String.fromCodePoint(code)
         : match;
     }
-    return NAMED_ENTITIES[entity.toLowerCase()] ?? match;
+    // Exact case first: &Atilde; and &atilde; are different letters.
+    return NAMED_ENTITIES[entity] ?? NAMED_ENTITIES[entity.toLowerCase()] ?? match;
   });
 }
 

@@ -1434,6 +1434,8 @@
   "Showing saved news from this device.": "Vengono mostrate le notizie salvate su questo dispositivo.",
   "Could not load: {sources}": "Impossibile caricare: {sources}",
   "No news found.": "Nessuna notizia trovata.",
+  "Search news": "Cerca notizie",
+  "No news matches “{query}”": "Nessuna notizia corrisponde a “{query}”",
   "{count} min ago": "{count} min fa",
   "{count} h ago": "{count} h fa",
   "Play": "Riproduci",

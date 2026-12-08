@@ -1434,6 +1434,8 @@
   "Showing saved news from this device.": "この端末に保存されたニュースを表示しています。",
   "Could not load: {sources}": "読み込めませんでした: {sources}",
   "No news found.": "ニュースが見つかりません。",
+  "Search news": "ニュースを検索",
+  "No news matches “{query}”": "「{query}」に一致するニュースはありません",
   "{count} min ago": "{count}分前",
   "{count} h ago": "{count}時間前",
   "Play": "再生",
