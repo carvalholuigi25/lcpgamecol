@@ -51,3 +51,7 @@ yarn-error.*
 
 ssl/Certs/
 ssl/Keys/
+
+# Unit test reports (scripts/test-report.mjs, jest --coverage)
+/reports/
+/coverage/

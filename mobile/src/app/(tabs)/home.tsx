@@ -12,17 +12,19 @@ import { useState, useEffect } from 'react';
 // Main screen the splash hands over to.
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const styles = makeStyles(useTheme());
+  const theme = useTheme();
+  const styles = makeStyles(theme);
+  const { reduceMotion } = theme;
   const { user } = useSession();
   const [fade] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     Animated.timing(fade, {
       toValue: 1,
-      duration: 500,
+      duration: reduceMotion ? 0 : 500,
       useNativeDriver: Platform.OS !== 'web',
     }).start();
-  }, [fade]);
+  }, [fade, reduceMotion]);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>

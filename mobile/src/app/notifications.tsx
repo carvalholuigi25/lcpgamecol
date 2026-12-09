@@ -17,6 +17,7 @@ import {
   type AppNotification,
   type NotificationList,
 } from '@/features/notifications';
+import { useTimeZone } from '@/features/clock/timeZone';
 import { isAdmin } from '@/features/users';
 import { useRequest } from '@/hooks/useRequest';
 import { useTheme, type Theme } from '@/theme';
@@ -26,6 +27,7 @@ import { useTheme, type Theme } from '@/theme';
 // matching screen when the app has one.
 export default function NotificationsScreen() {
   const { t, i18n } = useTranslation();
+  const { timeZone } = useTimeZone();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const local = makeRowStyles(theme);
@@ -100,7 +102,11 @@ export default function NotificationsScreen() {
   }
 
   const time = (iso: string) =>
-    new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+    new Date(iso).toLocaleString(i18n.language, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone,
+    });
 
   return (
     <FlatList

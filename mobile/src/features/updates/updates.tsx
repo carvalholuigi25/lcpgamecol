@@ -1,10 +1,12 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import * as Updates from 'expo-updates';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { Button, makeStyles } from '@/components';
+import { useMultiTap } from '@/features/changelog/changelog';
 import { useTheme } from '@/theme';
 
 type Status =
@@ -24,6 +26,8 @@ function UpdatesFeature() {
   const theme = useTheme();
   const styles = makeStyles(theme);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  // Hidden shortcut: three quick taps on the version open the changelog.
+  const onVersionPress = useMultiTap(() => router.push('/changelog'));
 
   const appVersion = Constants.expoConfig?.version ?? '—';
   const updateLabel = Updates.isEmbeddedLaunch
@@ -64,7 +68,15 @@ function UpdatesFeature() {
     <>
       <Text style={styles.label}>{t('App updates')}</Text>
       <View style={{ gap: theme.spacing.sm }}>
-        <Text style={styles.body}>{t('Version {version}', { version: appVersion })}</Text>
+        <Pressable
+          onPress={onVersionPress}
+          accessibilityRole="button"
+          accessibilityHint={t('Tap three times to see the changelog')}
+          hitSlop={8}
+          testID="app-version"
+        >
+          <Text style={styles.body}>{t('Version {version}', { version: appVersion })}</Text>
+        </Pressable>
         {updatesSupported ? (
           <>
             <Text style={styles.muted}>{t('Update: {update}', { update: updateLabel })}</Text>

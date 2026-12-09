@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Mobile app themes: **Cool Sunset Vibes** (a neon dusk gradient in purple, pink and orange), **Liquid Glass** and **RGB**, matching the website's sunsetvibes, liquid-glass and rgb themes. Themes can now draw a gradient behind every screen and a soft glow around cards.
+- Mobile app: **Settings → Time zone** picks the zone for the clock and for times shown in notifications, XP history and feedback, or follows the device (**Automatic**). The choice is remembered.
+- Mobile app: **Settings → Accessibility**: text size (Small to Extra large, on top of the device's own text size), **High contrast** (black or white pages, pure text and solid outlines, no gradients), **Bold text**, and **Reduce motion** (like the device, always or never) for fades, parallax, button springs and Reanimated transitions. The choices are remembered.
+- Mobile app: a **Changelog** screen, opened by tapping the version in **Settings → App updates** three times.
+- Mobile app: `npm run test:report` runs the unit tests with coverage and writes HTML and Markdown reports to `mobile/reports/tests/`.
 - A new logo: three game cartridges standing on a neon controller (a game shelf) on the site's navy tile. It is the website favicon, the mobile app icon (including Android adaptive and themed icons), the splash image and the README header (with a version for dark mode). `mobile/scripts/logo/` regenerates every size from one SVG source.
 - Mobile app: sign in with Google or Microsoft. The app opens the provider in the system browser; the server sends it back with a one-time code that `POST /auth/oauth/exchange` trades for tokens (or a two-factor challenge). Start with `GET /auth/oauth/{provider}?app_redirect=lcpgamecol://oauth`; allowed schemes are set with `OAUTH_APP_REDIRECT_SCHEMES`.
 - Passkeys (WebAuthn). Add, list and remove them under **Settings → Security** in the app (`/users/me/passkeys`), then sign in with one (`POST /auth/passkey/options` and `/auth/passkey/verify`) without a password or two-factor code. Configure `WEBAUTHN_RP_ID`, `WEBAUTHN_RP_NAME` and `WEBAUTHN_ORIGINS`. Adding a first passkey earns 50 XP. Needs the `webauthn` package.

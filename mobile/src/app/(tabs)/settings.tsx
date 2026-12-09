@@ -6,7 +6,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useSession } from '@/auth';
 import { Button, makeStyles } from '@/components';
-import { ClockFeature, LanguagesFeature, ThemesFeature, UpdatesFeature } from '@/features';
+import {
+  AccessibilityFeature,
+  ClockFeature,
+  LanguagesFeature,
+  ThemesFeature,
+  UpdatesFeature,
+} from '@/features';
 import { AccountSettingsFeature, SectionLink } from '@/features/admin';
 import { useNotificationsBadge } from '@/features/notifications';
 import { fetchMyXp, ProgressBar, RankBadge } from '@/features/progress';
@@ -116,6 +122,7 @@ export default function SettingsScreen() {
 
         <ClockFeature />
         <ThemesFeature />
+        <AccessibilityFeature />
         <LanguagesFeature />
         <UpdatesFeature />
 

@@ -1,10 +1,20 @@
-import { getCalendars } from 'expo-localization';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
-import { makeStyles } from '@/components';
+import { Dropdown, makeStyles, type DropdownOption } from '@/components';
 import { useTheme } from '@/theme';
+
+import {
+  cityName,
+  deviceTimeZone,
+  timeZoneChoices,
+  useTimeZone,
+  utcOffsetLabel,
+  type TimeZonePreference,
+} from './timeZone';
+
+export * from './timeZone';
 
 // Same locales the web clock uses (public/scripts preferences.js).
 const localeByLanguage: Record<string, string> = {
@@ -17,63 +27,6 @@ const localeByLanguage: Record<string, string> = {
   ja: 'ja-JP',
   hu: 'hu-HU',
 };
-
-/** Device time zone: expo-localization on native (null on web), else Intl. */
-export function deviceTimeZone(): string {
-  try {
-    const zone = getCalendars()[0]?.timeZone;
-    if (zone) return zone;
-  } catch {
-    // fall through
-  }
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-}
-
-/**
- * Minutes `timeZone` is ahead of UTC at `date`, from the wall-clock time Intl shows there.
- * Only needs the `timeZone` option (no `longOffset`, which Hermes may lack), and unlike
- * `Date#getTimezoneOffset` it follows the given zone, not the one the JS engine started in.
- */
-export function zoneOffsetMinutes(date: Date, timeZone: string): number | null {
-  try {
-    const parts = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      hourCycle: 'h23',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      second: 'numeric',
-    }).formatToParts(date);
-    const get = (type: Intl.DateTimeFormatPartTypes) =>
-      Number(parts.find((part) => part.type === type)?.value);
-    // Some engines print midnight as 24 even with h23.
-    const hour = get('hour') % 24;
-    const wallClock = Date.UTC(
-      get('year'),
-      get('month') - 1,
-      get('day'),
-      hour,
-      get('minute'),
-      get('second'),
-    );
-    if (Number.isNaN(wallClock)) return null;
-    const exact = Math.floor(date.getTime() / 1000) * 1000;
-    return Math.round((wallClock - exact) / 60_000);
-  } catch {
-    return null; // unknown zone or no Intl time zone support
-  }
-}
-
-/** "UTC+01:00" for the given moment in the given zone. */
-export function utcOffsetLabel(date: Date, timeZone: string): string {
-  // Last resort: the engine's own offset, which matches the device zone at app start.
-  const minutes = zoneOffsetMinutes(date, timeZone) ?? -date.getTimezoneOffset();
-  const sign = minutes >= 0 ? '+' : '-';
-  const abs = Math.abs(minutes);
-  return `UTC${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
-}
 
 function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
@@ -95,13 +48,14 @@ function useNow(): Date {
   return now;
 }
 
-/** Live date and time with the device time zone, for Settings. */
+/** Live date and time in the chosen time zone, with the zone picker, for Settings. */
 export function ClockFeature() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const now = useNow();
-  const timeZone = deviceTimeZone();
+  const { preference, timeZone, setPreference } = useTimeZone();
+  const device = deviceTimeZone();
   const locale = localeByLanguage[i18n.language] ?? i18n.language;
 
   let date: string;
@@ -113,6 +67,24 @@ export function ClockFeature() {
     date = now.toDateString();
     time = now.toLocaleTimeString();
   }
+
+  // Offsets only change at DST switches: rebuild the list once per hour, not every second.
+  const hour = Math.floor(now.getTime() / 3_600_000);
+  const options = useMemo<DropdownOption<TimeZonePreference>[]>(() => {
+    const at = new Date(hour * 3_600_000);
+    const auto = {
+      value: 'auto',
+      label: `📱 ${t('Automatic (device)')} · ${cityName(device)}`,
+    };
+    const zones = timeZoneChoices(at, preference === 'auto' ? [device] : [device, preference]);
+    return [
+      auto,
+      ...zones.map((zone) => ({
+        value: zone,
+        label: `${utcOffsetLabel(at, zone)}  ${cityName(zone)}`,
+      })),
+    ];
+  }, [hour, device, preference, t]);
 
   return (
     <>
@@ -128,6 +100,13 @@ export function ClockFeature() {
           🌐 {timeZone.replace(/_/g, ' ')} · {utcOffsetLabel(now, timeZone)}
         </Text>
       </View>
+      <Text style={styles.label}>{t('Time zone')}</Text>
+      <Dropdown
+        label={t('Time zone')}
+        value={preference}
+        options={options}
+        onChange={setPreference}
+      />
     </>
   );
 }

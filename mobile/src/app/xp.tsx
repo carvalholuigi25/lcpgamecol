@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 
 import { Button, Loading, makeStyles } from '@/components';
 import { ProgressBar, RankBadge, fetchMyXp, rankEmoji, type Rank } from '@/features/progress';
+import { useTimeZone } from '@/features/clock/timeZone';
 import { fetchLeaderboard } from '@/features/users';
 import { useSession } from '@/auth';
 import { useRequest } from '@/hooks/useRequest';
@@ -16,6 +17,7 @@ const LEADERBOARD_PREVIEW = 5;
 // the top of the leaderboard.
 export default function XpScreen() {
   const { t, i18n } = useTranslation();
+  const { timeZone } = useTimeZone();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const { user } = useSession();
@@ -38,7 +40,11 @@ export default function XpScreen() {
 
   const toNext = me.next_level_xp !== null ? me.next_level_xp - me.xp : null;
   const time = (iso: string) =>
-    new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+    new Date(iso).toLocaleString(i18n.language, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone,
+    });
 
   return (
     <ScrollView

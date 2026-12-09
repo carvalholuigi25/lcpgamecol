@@ -4,6 +4,7 @@ import { Switch, Text, View } from 'react-native';
 
 import { api } from '@/api';
 import { makeStyles } from '@/components';
+import { useTimeZone } from '@/features/clock/timeZone';
 import { useRequest } from '@/hooks/useRequest';
 import { useTheme } from '@/theme';
 
@@ -34,6 +35,7 @@ export const updateAccountSettings = (
  */
 export function AccountSettingsFeature() {
   const { t, i18n } = useTranslation();
+  const { timeZone } = useTimeZone();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const request = useRequest('account-settings', fetchAccountSettings);
@@ -91,6 +93,7 @@ export function AccountSettingsFeature() {
                   date: new Date(settings.updated_at).toLocaleString(i18n.language, {
                     dateStyle: 'medium',
                     timeStyle: 'short',
+                    timeZone,
                   }),
                 })}
               </Text>

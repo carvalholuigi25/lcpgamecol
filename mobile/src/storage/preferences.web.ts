@@ -1,7 +1,13 @@
 // Web build: plain localStorage (private windows or blocked storage just don't remember).
 
 export type PreferenceKey =
-  'theme' | 'gamesListMode' | 'releasesListMode' | 'language' | 'newsSource';
+  | 'theme'
+  | 'gamesListMode'
+  | 'releasesListMode'
+  | 'language'
+  | 'newsSource'
+  | 'timeZone'
+  | 'accessibility';
 
 const prefix = 'pref.';
 
