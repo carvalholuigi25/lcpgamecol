@@ -1491,6 +1491,8 @@
   "Black or white backgrounds with stronger text and outlines.": "黒または白の背景に、よりはっきりした文字と枠線。",
   "Bold text": "太字",
   "Heavier text that is easier to read.": "読みやすい太めの文字。",
+  "Animations": "アニメーション",
+  "The home screen intro, fades and button animations.": "ホーム画面のイントロ、フェード、ボタンのアニメーション。",
   "Reduce motion": "視差効果を減らす",
   "Turns off fades, parallax and button animations.": "フェード、パララックス、ボタンのアニメーションをオフにします。",
   "Accessibility settings: text size, high contrast, bold text and reduce motion.": "アクセシビリティ設定：文字サイズ、ハイコントラスト、太字、視差効果を減らす。"

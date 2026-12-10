@@ -1491,6 +1491,8 @@
   "Black or white backgrounds with stronger text and outlines.": "Fondos negros o blancos con texto y bordes más marcados.",
   "Bold text": "Texto en negrita",
   "Heavier text that is easier to read.": "Texto más grueso y más fácil de leer.",
+  "Animations": "Animaciones",
+  "The home screen intro, fades and button animations.": "La introducción de la pantalla de inicio, los fundidos y las animaciones de los botones.",
   "Reduce motion": "Reducir movimiento",
   "Turns off fades, parallax and button animations.": "Desactiva fundidos, paralaje y animaciones de botones.",
   "Accessibility settings: text size, high contrast, bold text and reduce motion.": "Ajustes de accesibilidad: tamaño del texto, alto contraste, negrita y reducir movimiento."

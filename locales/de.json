@@ -1490,6 +1490,8 @@
   "Black or white backgrounds with stronger text and outlines.": "Schwarze oder weiße Hintergründe mit kräftigerem Text und Rahmen.",
   "Bold text": "Fetter Text",
   "Heavier text that is easier to read.": "Kräftigerer Text, der leichter zu lesen ist.",
+  "Animations": "Animationen",
+  "The home screen intro, fades and button animations.": "Die Startbildschirm-Einführung, Überblendungen und Schaltflächenanimationen.",
   "Reduce motion": "Bewegung reduzieren",
   "Turns off fades, parallax and button animations.": "Schaltet Überblendungen, Parallaxe und Schaltflächenanimationen aus.",
   "Accessibility settings: text size, high contrast, bold text and reduce motion.": "Barrierefreiheit: Textgröße, hoher Kontrast, fetter Text und reduzierte Bewegung."

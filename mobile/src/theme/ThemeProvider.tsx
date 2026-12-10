@@ -75,6 +75,7 @@ export function parseAccessibility(saved: string | null | undefined): Accessibil
       value.reduceMotion === 'on' || value.reduceMotion === 'off'
         ? value.reduceMotion
         : defaultAccessibility.reduceMotion,
+    animations: value.animations !== false,
   };
 }
 
@@ -171,7 +172,13 @@ export function ThemeProvider({
   return (
     <ThemeContext.Provider value={value}>
       {/* Reanimated animations (springs, layout transitions) follow the same choice. */}
-      <ReducedMotionConfig mode={reanimatedMode[accessibility.reduceMotion]} />
+      <ReducedMotionConfig
+        mode={
+          accessibility.animations
+            ? reanimatedMode[accessibility.reduceMotion]
+            : ReduceMotion.Always
+        }
+      />
       {children}
     </ThemeContext.Provider>
   );

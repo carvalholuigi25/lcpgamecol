@@ -56,6 +56,11 @@ describe('buildTheme with accessibility options', () => {
     ).toBe(false);
     expect(buildTheme('light', defaultAccessibility, true).reduceMotion).toBe(true);
   });
+
+  it('turns every animation off when animations are off', () => {
+    const options = { ...defaultAccessibility, animations: false, reduceMotion: 'off' as const };
+    expect(buildTheme('light', options).reduceMotion).toBe(true);
+  });
 });
 
 describe('parseAccessibility', () => {
@@ -71,7 +76,9 @@ describe('parseAccessibility', () => {
       highContrast: true,
       boldText: true,
       reduceMotion: 'on',
+      animations: true,
     });
+    expect(parseAccessibility('{"animations":false}').animations).toBe(false);
   });
 
   it('falls back to the defaults for missing or damaged values', () => {
@@ -111,5 +118,21 @@ describe('AccessibilityFeature', () => {
 
     await act(async () => fireEvent.press(screen.getByText('On')));
     expect(settings?.theme.reduceMotion).toBe(true);
+  });
+
+  it('turns animations off and hides the reduce motion choice', async () => {
+    await render(
+      <ThemeProvider initialPreference="dark" initialAccessibility={{ reduceMotion: 'off' }}>
+        <AccessibilityFeature />
+        <Probe />
+      </ThemeProvider>,
+    );
+    expect(settings?.theme.reduceMotion).toBe(false);
+    expect(screen.getByText('Reduce motion')).toBeTruthy();
+
+    await act(async () => fireEvent(screen.getByTestId('a11y-animations'), 'valueChange', false));
+    expect(settings?.accessibility.animations).toBe(false);
+    expect(settings?.theme.reduceMotion).toBe(true);
+    expect(screen.queryByText('Reduce motion')).toBeNull();
   });
 });

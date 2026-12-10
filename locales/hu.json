@@ -1491,6 +1491,8 @@
   "Black or white backgrounds with stronger text and outlines.": "Fekete vagy fehér háttér erősebb szöveggel és körvonalakkal.",
   "Bold text": "Félkövér szöveg",
   "Heavier text that is easier to read.": "Vastagabb, könnyebben olvasható szöveg.",
+  "Animations": "Animációk",
+  "The home screen intro, fades and button animations.": "A kezdőképernyő bevezetője, áttűnések és gombanimációk.",
   "Reduce motion": "Mozgás csökkentése",
   "Turns off fades, parallax and button animations.": "Kikapcsolja az áttűnéseket, a parallaxot és a gombanimációkat.",
   "Accessibility settings: text size, high contrast, bold text and reduce motion.": "Akadálymentességi beállítások: szövegméret, nagy kontraszt, félkövér szöveg és mozgás csökkentése."

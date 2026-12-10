@@ -51,7 +51,7 @@ function ToggleRow({
   );
 }
 
-/** Settings → Accessibility: text size, high contrast, bold text and reduced motion. */
+/** Settings → Accessibility: text size, high contrast, bold text, animations and reduced motion. */
 export function AccessibilityFeature() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -101,25 +101,38 @@ export function AccessibilityFeature() {
           testID="a11y-bold-text"
         />
 
-        <View style={{ gap: theme.spacing.sm }}>
-          <Text style={styles.body}>{t('Reduce motion')}</Text>
-          <View
-            style={styles.row}
-            accessibilityRole="radiogroup"
-            accessibilityLabel={t('Reduce motion')}
-          >
-            {motionChoices.map((choice) => (
-              <Chip
-                key={choice.value}
-                label={t(choice.label)}
-                selected={accessibility.reduceMotion === choice.value}
-                onPress={() => setAccessibility({ reduceMotion: choice.value })}
-                styles={styles}
-              />
-            ))}
+        <ToggleRow
+          title={t('Animations')}
+          description={t('The home screen intro, fades and button animations.')}
+          value={accessibility.animations}
+          onChange={(animations) => setAccessibility({ animations })}
+          testID="a11y-animations"
+        />
+
+        {/* With animations off there is no motion left to reduce. */}
+        {accessibility.animations ? (
+          <View style={{ gap: theme.spacing.sm }}>
+            <Text style={styles.body}>{t('Reduce motion')}</Text>
+            <View
+              style={styles.row}
+              accessibilityRole="radiogroup"
+              accessibilityLabel={t('Reduce motion')}
+            >
+              {motionChoices.map((choice) => (
+                <Chip
+                  key={choice.value}
+                  label={t(choice.label)}
+                  selected={accessibility.reduceMotion === choice.value}
+                  onPress={() => setAccessibility({ reduceMotion: choice.value })}
+                  styles={styles}
+                />
+              ))}
+            </View>
+            <Text style={styles.muted}>
+              {t('Turns off fades, parallax and button animations.')}
+            </Text>
           </View>
-          <Text style={styles.muted}>{t('Turns off fades, parallax and button animations.')}</Text>
-        </View>
+        ) : null}
       </View>
     </>
   );

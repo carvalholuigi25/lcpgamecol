@@ -444,7 +444,10 @@ export type Theme = {
   textScale: number;
   /** High-contrast colors are in use. */
   highContrast: boolean;
-  /** Skip decorative animations (the user's choice, or the system's when set to follow it). */
+  /**
+   * Skip decorative animations: animations are off, or reduce motion is on (the user's
+   * choice, or the system's when set to follow it).
+   */
   reduceMotion: boolean;
   spacing: typeof spacing;
   radius: typeof radius;
@@ -460,6 +463,8 @@ export type AccessibilityOptions = {
   highContrast: boolean;
   boldText: boolean;
   reduceMotion: ReduceMotionPreference;
+  /** Off turns every app animation off, whatever the reduce motion choice. */
+  animations: boolean;
 };
 
 export const defaultAccessibility: AccessibilityOptions = {
@@ -467,6 +472,7 @@ export const defaultAccessibility: AccessibilityOptions = {
   highContrast: false,
   boldText: false,
   reduceMotion: 'system',
+  animations: true,
 };
 
 export const textScales: Record<TextSize, number> = {
@@ -542,9 +548,10 @@ export function buildTheme(
     textScale,
     highContrast,
     reduceMotion:
-      accessibility.reduceMotion === 'system'
+      !accessibility.animations ||
+      (accessibility.reduceMotion === 'system'
         ? systemReduceMotion
-        : accessibility.reduceMotion === 'on',
+        : accessibility.reduceMotion === 'on'),
     spacing,
     radius,
     typography:

@@ -1491,6 +1491,8 @@
   "Black or white backgrounds with stronger text and outlines.": "Sfondi neri o bianchi con testo e bordi più marcati.",
   "Bold text": "Testo in grassetto",
   "Heavier text that is easier to read.": "Testo più marcato e più facile da leggere.",
+  "Animations": "Animazioni",
+  "The home screen intro, fades and button animations.": "L'introduzione della schermata iniziale, le dissolvenze e le animazioni dei pulsanti.",
   "Reduce motion": "Riduci movimento",
   "Turns off fades, parallax and button animations.": "Disattiva dissolvenze, parallasse e animazioni dei pulsanti.",
   "Accessibility settings: text size, high contrast, bold text and reduce motion.": "Impostazioni di accessibilità: dimensione del testo, contrasto elevato, grassetto e movimento ridotto."
