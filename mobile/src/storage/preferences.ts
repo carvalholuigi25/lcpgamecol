@@ -5,7 +5,13 @@ import * as SecureStore from 'expo-secure-store';
 // Keys may only use letters, numbers, ".", "-" and "_".
 
 export type PreferenceKey =
-  'theme' | 'gamesListMode' | 'releasesListMode' | 'language' | 'newsSource';
+  | 'theme'
+  | 'gamesListMode'
+  | 'releasesListMode'
+  | 'language'
+  | 'newsSource'
+  | 'timeZone'
+  | 'accessibility';
 
 const prefix = 'pref.';
 

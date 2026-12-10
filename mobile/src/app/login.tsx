@@ -18,7 +18,7 @@ export default function LoginScreen() {
 
   if (challenge) {
     return (
-      <AuthLayout title={t('Two-step verification')} subtitle={t('Game Shelf')}>
+      <AuthLayout title={t('Two-step verification')} subtitle={t('LCP Game Collection')}>
         <TwoFactorForm challenge={challenge} onCancel={() => setChallenge(null)} />
       </AuthLayout>
     );
@@ -27,7 +27,7 @@ export default function LoginScreen() {
   return (
     <AuthLayout
       title={t('Sign in')}
-      subtitle={t('Game Shelf')}
+      subtitle={t('LCP Game Collection')}
       footer={
         <>
           <Button

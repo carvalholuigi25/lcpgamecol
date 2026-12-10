@@ -12,6 +12,7 @@ import {
   SUBJECT_MAX,
   type FeedbackCategory,
 } from '@/features/feedback';
+import { useTimeZone } from '@/features/clock/timeZone';
 import { useRequest } from '@/hooks/useRequest';
 import { useTheme } from '@/theme';
 
@@ -26,6 +27,7 @@ const statusLabels: Record<string, string> = {
 // Administrators answer from Admin → Feedback; a reply also arrives as a notification.
 export default function FeedbackScreen() {
   const { t, i18n } = useTranslation();
+  const { timeZone } = useTimeZone();
   const theme = useTheme();
   const styles = makeStyles(theme);
   const mine = useRequest('my-feedback', fetchMyFeedback);
@@ -63,7 +65,7 @@ export default function FeedbackScreen() {
   }
 
   const date = (iso: string) =>
-    new Date(iso).toLocaleDateString(i18n.language, { dateStyle: 'medium' });
+    new Date(iso).toLocaleDateString(i18n.language, { dateStyle: 'medium', timeZone });
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">

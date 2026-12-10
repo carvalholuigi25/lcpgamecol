@@ -57,14 +57,14 @@ export default function AboutScreen() {
           accessibilityIgnoresInvertColors
         />
         <Text style={shared.heading} accessibilityRole="header">
-          {t('Game Shelf')}
+          {t('LCP Game Collection')}
         </Text>
         <Text style={shared.muted}>{t('Version {version}', { version })}</Text>
       </View>
 
       <Text style={shared.body}>
         {t(
-          'Game Shelf keeps your game collection in one place: browse and search the library, follow new and upcoming releases, keep a wishlist and favorites, review games and earn XP and achievements along the way.',
+          'LCP Game Collection keeps all your games in one place: browse and search the library, follow new and upcoming releases, keep a wishlist and favorites, review games and earn XP and achievements along the way.',
         )}
       </Text>
 

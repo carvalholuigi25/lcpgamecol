@@ -14,6 +14,7 @@ import {
 
 import { api, ApiError, NetworkError, setAssetBaseUrl, type Schemas } from '@/api';
 import { useSession } from '@/auth';
+import { screenBackground } from '@/components';
 import { useTheme } from '@/theme';
 
 /** Where the splash hands over to once the app is ready. */
@@ -32,6 +33,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export default function SplashScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { reduceMotion } = theme;
   const styles = makeStyles(theme);
   const session = useSession();
   const [status, setStatus] = useState<Status>({ state: 'loading' });
@@ -41,10 +43,10 @@ export default function SplashScreen() {
   useEffect(() => {
     Animated.timing(fade, {
       toValue: 1,
-      duration: 500,
+      duration: reduceMotion ? 0 : 500,
       useNativeDriver: Platform.OS !== 'web',
     }).start();
-  }, [fade]);
+  }, [fade, reduceMotion]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -93,7 +95,7 @@ export default function SplashScreen() {
           resizeMode="contain"
           accessibilityIgnoresInvertColors
         />
-        <Text style={styles.heading}>{t('Game Shelf')}</Text>
+        <Text style={styles.heading}>{t('LCP Game Collection')}</Text>
         <Text style={styles.muted}>{t('Your collection')}</Text>
       </Animated.View>
 
@@ -117,14 +119,15 @@ export default function SplashScreen() {
   );
 }
 
-function makeStyles({ colors, spacing, radius, typography }: ReturnType<typeof useTheme>) {
+function makeStyles(theme: ReturnType<typeof useTheme>) {
+  const { colors, spacing, radius, typography } = theme;
   return StyleSheet.create({
     container: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
       padding: spacing.xl,
-      backgroundColor: colors.background,
+      ...screenBackground(theme),
     },
     brand: { alignItems: 'center', gap: spacing.sm },
     logo: { width: 128, height: 128, marginBottom: spacing.md },

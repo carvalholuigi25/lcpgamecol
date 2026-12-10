@@ -15,7 +15,6 @@ import Animated, {
   interpolate,
   useAnimatedScrollHandler,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
@@ -50,7 +49,7 @@ function Section({
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
-  const reduceMotion = useReducedMotion();
+  const { reduceMotion } = useTheme();
   const progress = useSharedValue(reduceMotion ? 1 : 0);
   useEffect(() => {
     if (!reduceMotion) progress.set(withDelay(180 + step * 70, withTiming(1, { duration: 380 })));
@@ -81,7 +80,7 @@ export function GameDetailsView({
   const shared = makeStyles(theme);
   const styles = makeDetailStyles(theme);
   const { width } = useWindowDimensions();
-  const reduceMotion = useReducedMotion();
+  const { reduceMotion } = theme;
 
   // Hero parallax: drifts up at half speed while scrolling and stretches when pulled
   // down (iOS bounce). Skipped when the system asks for reduced motion.

@@ -205,7 +205,7 @@ def wordmark(title: str, tagline: str) -> str:
   <text x="600" y="300" font-family="'Segoe UI Black','Arial Black','Segoe UI',sans-serif" font-weight="900"
         font-size="168" fill="{title}" letter-spacing="-4">lcp<tspan fill="{MAGENTA}">game</tspan>col</text>
   <text x="608" y="400" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-weight="600"
-        font-size="64" fill="{tagline}" letter-spacing="10">GAME SHELF</text>
+        font-size="64" fill="{tagline}" letter-spacing="8">LCP GAME COLLECTION</text>
 </svg>
 """
 

@@ -3,9 +3,10 @@ import { StyleSheet } from 'react-native';
 import type { Theme } from '@/theme';
 
 /** Shared screen styles built from the current theme tokens. */
-export function makeStyles({ colors, spacing, radius, typography, glass }: Theme) {
+export function makeStyles(theme: Theme) {
+  const { colors, spacing, radius, typography, glass, glow } = theme;
   return StyleSheet.create({
-    screen: { flex: 1, backgroundColor: colors.background },
+    screen: { flex: 1, ...screenBackground(theme) },
     container: {
       padding: spacing.lg,
       gap: spacing.md,
@@ -46,6 +47,7 @@ export function makeStyles({ colors, spacing, radius, typography, glass }: Theme
       backgroundColor: colors.surface,
       borderWidth: glass ? 1 : StyleSheet.hairlineWidth,
       borderColor: colors.border,
+      ...(glow ? { boxShadow: `0 0 18px ${glow}` } : null),
     },
     /** Label on the left, value or control on the right. */
     spread: {
@@ -67,4 +69,12 @@ export function makeStyles({ colors, spacing, radius, typography, glass }: Theme
     chipText: { ...typography.label, color: colors.text },
     chipTextSelected: { color: colors.onPrimary },
   });
+}
+
+/** Page background: the palette color, plus its gradient when it has one. */
+export function screenBackground({ colors, gradient }: Theme) {
+  return {
+    backgroundColor: colors.background,
+    ...(gradient ? { backgroundImage: gradient } : null),
+  };
 }

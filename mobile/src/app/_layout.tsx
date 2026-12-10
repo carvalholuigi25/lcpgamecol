@@ -4,6 +4,7 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SessionProvider, useSession } from '@/auth';
+import { screenBackground } from '@/components';
 import { NotificationsProvider } from '@/features/notifications';
 import { isAdmin } from '@/features/users';
 import { i18n } from '@/i18n';
@@ -14,14 +15,15 @@ const authScreenOptions = { headerShown: false } as const;
 
 function ThemedStack() {
   const { t } = useTranslation();
-  const { colors, scheme } = useTheme();
+  const theme = useTheme();
+  const { colors, scheme } = theme;
   const { status, user } = useSession();
   const signedIn = status === 'signedIn';
   // Edge-to-edge draws the system navigation bar over the bottom of each screen; stack
   // screens end above it. Screens without a header (splash, sign-in, tabs) handle their own
   // insets and use `fullScreen` instead.
   const { bottom } = useSafeAreaInsets();
-  const fullScreen = { backgroundColor: colors.background };
+  const fullScreen = screenBackground(theme);
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
@@ -29,7 +31,7 @@ function ThemedStack() {
         screenOptions={{
           headerStyle: { backgroundColor: colors.surface },
           headerTintColor: colors.text,
-          contentStyle: { backgroundColor: colors.background, paddingBottom: bottom },
+          contentStyle: { ...fullScreen, paddingBottom: bottom },
         }}
       >
         {/* Splash: no header, fades into the tabs or the sign-in screen. */}
@@ -77,6 +79,7 @@ function ThemedStack() {
           <Stack.Screen name="feedback" options={{ title: t('Feedback') }} />
           <Stack.Screen name="security" options={{ title: t('Security') }} />
           <Stack.Screen name="about" options={{ title: t('About the app') }} />
+          <Stack.Screen name="changelog" options={{ title: t('Changelog') }} />
 
           {/* Administrators only; the API enforces this too. */}
           <Stack.Protected guard={isAdmin(user)}>

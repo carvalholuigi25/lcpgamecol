@@ -76,5 +76,5 @@
   <text x="600" y="300" font-family="'Segoe UI Black','Arial Black','Segoe UI',sans-serif" font-weight="900"
         font-size="168" fill="#171333" letter-spacing="-4">lcp<tspan fill="#ff2bd6">game</tspan>col</text>
   <text x="608" y="400" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-weight="600"
-        font-size="64" fill="#5b5f7a" letter-spacing="10">GAME SHELF</text>
+        font-size="64" fill="#5b5f7a" letter-spacing="8">LCP GAME COLLECTION</text>
 </svg>

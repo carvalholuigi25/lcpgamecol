@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="mobile/assets/logo-wordmark-dark.png" />
-    <img src="mobile/assets/logo-wordmark.png" alt="lcpgamecol: Game Shelf" width="540" />
+    <img src="mobile/assets/logo-wordmark.png" alt="lcpgamecol: LCP Game Collection" width="540" />
   </picture>
 </p>
 

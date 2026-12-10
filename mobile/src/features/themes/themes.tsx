@@ -18,6 +18,9 @@ const paletteLabels: Record<PaletteName, string> = {
   glassmorphism: 'Glassmorphism',
   cyberRetro: 'Cyber Retro',
   modernGaming: 'Modern Gaming',
+  sunsetVibes: 'Cool Sunset Vibes',
+  liquidGlass: 'Liquid Glass',
+  rgb: 'RGB',
   spring: 'Spring',
   summer: 'Summer',
   fall: 'Fall',
@@ -35,6 +38,9 @@ const groups: { preference: ThemePreference; label?: string; emoji?: string }[] 
   { preference: 'glassmorphism' },
   { preference: 'cyberRetro' },
   { preference: 'modernGaming' },
+  { preference: 'sunsetVibes' },
+  { preference: 'liquidGlass' },
+  { preference: 'rgb' },
   { preference: 'seasonal', label: 'Seasonal (auto)', emoji: '🗓️' },
   ...(
     [
@@ -50,10 +56,10 @@ const groups: { preference: ThemePreference; label?: string; emoji?: string }[] 
   ).map((preference) => ({ preference })),
 ];
 
-/** A small swatch: the palette's background with its accent as a dot. */
+/** A small swatch: the palette's background (or gradient) with its accent as a dot. */
 function Swatch({ name }: { name: PaletteName }) {
   const { radius } = useTheme();
-  const { colors } = palettes[name];
+  const { colors, gradient } = palettes[name];
   return (
     <View
       style={{
@@ -61,6 +67,7 @@ function Swatch({ name }: { name: PaletteName }) {
         height: 22,
         borderRadius: radius.pill,
         backgroundColor: colors.background,
+        ...(gradient ? { backgroundImage: gradient } : null),
         borderWidth: 1,
         borderColor: colors.border,
         alignItems: 'center',
@@ -100,4 +107,4 @@ function ThemesFeature() {
   );
 }
 
-export { ThemesFeature };
+export { ThemesFeature, paletteLabels };

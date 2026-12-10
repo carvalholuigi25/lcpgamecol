@@ -1,6 +1,7 @@
 // Ported from the web theme variables in public/styles/scss/admin.scss
 // (body[data-theme="white"], "dark", "glassmorphism", "cyber-retro") and the seasonal
-// and gaming palettes in public/styles/scss/_seasonal_themes.scss.
+// and gaming palettes in public/styles/scss/_seasonal_themes.scss. "sunsetVibes",
+// "liquidGlass" and "rgb" follow body[data-theme="sunsetvibes" | "liquid-glass" | "rgb"].
 
 import { Platform } from 'react-native';
 
@@ -61,6 +62,9 @@ export type PaletteName =
   | 'glassmorphism'
   | 'cyberRetro'
   | 'modernGaming'
+  | 'sunsetVibes'
+  | 'liquidGlass'
+  | 'rgb'
   | 'spring'
   | 'summer'
   | 'fall'
@@ -80,6 +84,13 @@ export type Palette = {
   mono?: boolean;
   /** Shown next to the theme name in the picker. */
   emoji?: string;
+  /**
+   * CSS gradient drawn behind every screen (React Native `backgroundImage`). `background`
+   * stays the fallback color where gradients are not drawn.
+   */
+  gradient?: string;
+  /** Soft colored glow around cards (React Native `boxShadow` color). */
+  glow?: string;
 };
 
 type SeasonalColors = {
@@ -166,6 +177,63 @@ export const palettes: Record<PaletteName, Palette> = {
       onPrimary: '#07121e',
       danger: '#ff6b8b',
       warning: '#a879ff',
+    },
+  },
+  sunsetVibes: {
+    // "Cool Sunset Vibes": a neon coastal sunset, dusk purple fading into hot orange.
+    scheme: 'dark',
+    glass: true,
+    emoji: '🌅',
+    gradient: 'linear-gradient(180deg, #1d0b1d 0%, #4e2354 40%, #8e3b5a 75%, #c4533f 100%)',
+    glow: 'rgba(255, 122, 89, 0.35)',
+    colors: {
+      background: '#1d0b1d',
+      surface: 'rgba(45, 16, 38, 0.72)',
+      text: '#fff3eb',
+      muted: '#f6c7b3',
+      border: 'rgba(255, 209, 102, 0.3)',
+      primary: '#ff6fae',
+      primarySoft: 'rgba(255, 111, 174, 0.18)',
+      onPrimary: '#2d1026',
+      danger: '#ff7a59',
+      warning: '#ffd166',
+    },
+  },
+  liquidGlass: {
+    scheme: 'dark',
+    glass: true,
+    emoji: '💧',
+    gradient: 'linear-gradient(160deg, #0d192a 0%, #1b3354 45%, #2a4a6e 70%, #0d192a 100%)',
+    glow: 'rgba(4, 12, 28, 0.45)',
+    colors: {
+      background: '#0d192a',
+      surface: 'rgba(52, 78, 112, 0.45)',
+      text: '#f4f7fc',
+      muted: '#c3cfe0',
+      border: 'rgba(255, 255, 255, 0.22)',
+      primary: '#9fd4ff',
+      primarySoft: 'rgba(159, 212, 255, 0.16)',
+      onPrimary: '#0d192a',
+      danger: '#ffb294',
+      warning: '#ffd98a',
+    },
+  },
+  rgb: {
+    scheme: 'dark',
+    emoji: '🌈',
+    gradient: 'linear-gradient(135deg, #1a0710 0%, #07080f 35%, #07080f 65%, #051820 100%)',
+    glow: 'rgba(196, 0, 255, 0.3)',
+    colors: {
+      background: '#07080f',
+      surface: '#10121f',
+      text: '#f2f4ff',
+      muted: '#a9b0d6',
+      border: '#2a2e4a',
+      primary: '#00d5ff',
+      primarySoft: 'rgba(0, 213, 255, 0.14)',
+      onPrimary: '#07080f',
+      danger: '#ff3366',
+      warning: '#ffe600',
     },
   },
   spring: seasonal(
@@ -368,33 +436,127 @@ export type Theme = {
   colors: ThemeColors;
   /** Translucent surfaces: draw cards with a visible outline. */
   glass: boolean;
+  /** Screen background gradient (CSS syntax), when the palette has one. */
+  gradient: string | null;
+  /** Card glow color, when the palette has one. */
+  glow: string | null;
+  /** Text size multiplier from the accessibility settings (1 = default). */
+  textScale: number;
+  /** High-contrast colors are in use. */
+  highContrast: boolean;
+  /**
+   * Skip decorative animations: animations are off, or reduce motion is on (the user's
+   * choice, or the system's when set to follow it).
+   */
+  reduceMotion: boolean;
   spacing: typeof spacing;
   radius: typeof radius;
   typography: Typography;
 };
 
+export type TextSize = 'small' | 'default' | 'large' | 'extraLarge';
+export type ReduceMotionPreference = 'system' | 'on' | 'off';
+
+/** Settings → Accessibility. */
+export type AccessibilityOptions = {
+  textSize: TextSize;
+  highContrast: boolean;
+  boldText: boolean;
+  reduceMotion: ReduceMotionPreference;
+  /** Off turns every app animation off, whatever the reduce motion choice. */
+  animations: boolean;
+};
+
+export const defaultAccessibility: AccessibilityOptions = {
+  textSize: 'default',
+  highContrast: false,
+  boldText: false,
+  reduceMotion: 'system',
+  animations: true,
+};
+
+export const textScales: Record<TextSize, number> = {
+  small: 0.9,
+  default: 1,
+  large: 1.15,
+  extraLarge: 1.3,
+};
+
 const MONO_FONT = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
-function withFont(fontFamily: string): Typography {
+const boldWeights = {
+  display: '800',
+  title: '700',
+  body: '600',
+  label: '700',
+  caption: '600',
+} as const;
+
+/** The palette's type scale, resized, in bold and/or monospace as the settings ask. */
+function buildTypography(scale: number, bold: boolean, fontFamily?: string): Typography {
+  const result = {} as Record<keyof typeof typography, Typography[keyof Typography]>;
+  for (const key of Object.keys(typography) as (keyof typeof typography)[]) {
+    const base = typography[key];
+    result[key] = {
+      ...base,
+      fontSize: Math.round(base.fontSize * scale),
+      lineHeight: Math.round(base.lineHeight * scale),
+      ...(bold ? { fontWeight: boldWeights[key] } : null),
+      ...(fontFamily ? { fontFamily } : null),
+    } as Typography[keyof Typography];
+  }
+  return result as Typography;
+}
+
+/**
+ * Black or white pages with pure text and solid outlines; the palette keeps only its accent
+ * colors, so the theme stays recognizable.
+ */
+export function highContrastColors(colors: ThemeColors, scheme: ColorScheme): ThemeColors {
+  const dark = scheme === 'dark';
   return {
-    display: { ...typography.display, fontFamily },
-    title: { ...typography.title, fontFamily },
-    body: { ...typography.body, fontFamily },
-    label: { ...typography.label, fontFamily },
-    caption: { ...typography.caption, fontFamily },
+    ...colors,
+    background: dark ? '#000000' : '#ffffff',
+    surface: dark ? '#0d0d0d' : '#ffffff',
+    text: dark ? '#ffffff' : '#000000',
+    muted: dark ? '#e6e6e6' : '#1f1f1f',
+    border: dark ? '#ffffff' : '#000000',
+    primarySoft: dark ? '#262626' : '#e6e6e6',
   };
 }
 
-/** Build a theme from a palette name ('light' and 'dark' are palettes too). */
-export function buildTheme(name: PaletteName): Theme {
+/**
+ * Build a theme from a palette name ('light' and 'dark' are palettes too) and the
+ * accessibility settings. `systemReduceMotion` is the device setting, for "system".
+ */
+export function buildTheme(
+  name: PaletteName,
+  accessibility: AccessibilityOptions = defaultAccessibility,
+  systemReduceMotion = false,
+): Theme {
   const palette = palettes[name];
+  const { highContrast, boldText, textSize } = accessibility;
+  const textScale = textScales[textSize];
   return {
     name,
     scheme: palette.scheme,
-    colors: palette.colors,
-    glass: !!palette.glass,
+    colors: highContrast ? highContrastColors(palette.colors, palette.scheme) : palette.colors,
+    // High contrast draws solid outlines and drops the decorative gradient and glow.
+    glass: highContrast || !!palette.glass,
+    gradient: highContrast ? null : (palette.gradient ?? null),
+    glow: highContrast ? null : (palette.glow ?? null),
+    textScale,
+    highContrast,
+    reduceMotion:
+      !accessibility.animations ||
+      (accessibility.reduceMotion === 'system'
+        ? systemReduceMotion
+        : accessibility.reduceMotion === 'on'),
     spacing,
     radius,
-    typography: palette.mono ? withFont(MONO_FONT) : typography,
+    typography:
+      textScale === 1 && !boldText && !palette.mono
+        ? typography
+        : buildTypography(textScale, boldText, palette.mono ? MONO_FONT : undefined),
   };
 }

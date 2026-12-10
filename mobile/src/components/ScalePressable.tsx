@@ -7,12 +7,14 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { useOptionalTheme } from '@/theme';
+
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const SPRING = { damping: 15, stiffness: 300, mass: 0.6 };
 
 /**
  * A Pressable that sinks a little while pressed and springs back on release (still
- * when the system asks for reduced motion). `style` must be a plain style, not a function.
+ * with Settings → Accessibility → Reduce motion). `style` must be a plain style, not a function.
  */
 export function ScalePressable({
   children,
@@ -26,7 +28,9 @@ export function ScalePressable({
   style?: StyleProp<ViewStyle>;
   pressedScale?: number;
 }) {
-  const reduceMotion = useReducedMotion();
+  // The app setting; the device setting when there is no theme (isolated tests, previews).
+  const systemReduceMotion = useReducedMotion();
+  const reduceMotion = useOptionalTheme()?.reduceMotion ?? systemReduceMotion;
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 

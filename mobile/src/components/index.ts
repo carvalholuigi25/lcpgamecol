@@ -6,7 +6,7 @@ export { Dropdown, type DropdownOption } from './Dropdown';
 export { KeyboardAvoidingScreen } from './KeyboardAvoidingScreen';
 export { Loading } from './loading';
 export { Pill } from './Pill';
-export { makeStyles } from './styles';
+export { makeStyles, screenBackground } from './styles';
 export { TextField } from './TextField';
 export { ScalePressable } from './ScalePressable';
 export { RemoteImage } from './RemoteImage';
