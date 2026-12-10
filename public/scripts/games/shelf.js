@@ -1,4 +1,4 @@
-// Shared behaviour for the Game Shelf pages (login, rendering, details, logout).
+// Shared behaviour for the LCP Game Collection pages (login, rendering, details, logout).
 // Page scripts call initShelf({ load, reset, refresh, gameActions }) after this file is loaded.
 
 const mLoginPanel = document.getElementById("mlogin-panel");

@@ -95,7 +95,7 @@ export default function SplashScreen() {
           resizeMode="contain"
           accessibilityIgnoresInvertColors
         />
-        <Text style={styles.heading}>{t('Game Shelf')}</Text>
+        <Text style={styles.heading}>{t('LCP Game Collection')}</Text>
         <Text style={styles.muted}>{t('Your collection')}</Text>
       </Animated.View>
 
