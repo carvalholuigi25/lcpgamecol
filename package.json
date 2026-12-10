@@ -36,8 +36,10 @@
     "mobile:android-map-localhost": "npm --prefix mobile run android-map-localhost",
     "mobile:all": "conc \"npm:startw\" \"npm:mobile:android-map-localhost\" \"npm:mobile\"",
     "mobile:allhs": "conc \"npm:startwhttps\" \"npm:mobile:android-map-localhost\" \"npm:mobile\"",
-    "mobile:android:scr": "cd mobile/scripts && startandroid.bat",
-    "mobile:android:scrsh": "cd mobile/scripts && ./startandroid.sh",
+    "mobile:android:scr": "cd mobile/scripts && cross-env NODE_ENV=development RELEASE_CHANNEL=development startandroid.bat --api-url http://10.0.2.2:8000",
+    "mobile:android:scr:dev": "cd mobile/scripts && cross-env NODE_ENV=development RELEASE_CHANNEL=development startandroid.bat --api-url http://0.0.0.0:8000",
+    "mobile:android:scrsh": "cd mobile/scripts && cross-env NODE_ENV=development RELEASE_CHANNEL=development bash startandroid.sh --api-url http://10.0.2.2:8000",
+    "mobile:android:scrsh:dev": "cd mobile/scripts && cross-env NODE_ENV=development RELEASE_CHANNEL=development bash startandroid.sh device --api-url http://0.0.0.0:8000",
     "db:make": "python -m backend.database.migrate make",
     "db:migrate": "python -m backend.database.migrate migrate",
     "db:check": "python -m backend.database.migrate check",
@@ -70,6 +72,7 @@
     "docs-build": "mkdocs build"
   },
   "devDependencies": {
+    "cross-env": "^10.1.0",
     "lighthouse": "^13.5.0",
     "quill": "^2.0.2",
     "sass": "^1.77.8",
