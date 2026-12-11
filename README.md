@@ -22,6 +22,8 @@ This project was developed with assistance from AI coding tools. AI was used to 
 - Python and Node.js with npm
 - IGDB/Twitch API credentials only if you want to use IGDB-powered features
 
+See [BUILDING.md](BUILDING.md) for platform-specific setup and build instructions.
+
 ## Setup
 
 From the project folder, create and activate a Python environment, install the Python packages, and install the Node.js packages:
