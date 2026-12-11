@@ -6,7 +6,9 @@
     @"%SystemRoot%\System32\chcp.com" 65001 > nul
 )
 
-@set "VIRTUAL_ENV=C:\Users\luisc\mystuff\learning\python\projects\lcpgamecol\.venv"
+@REM  @set "PROJECT_DIR=%CD%"
+@set "PROJECT_DIR=%USERPROFILE%\mystuff\learning\python\projects\lcpgamecol"
+@set "VIRTUAL_ENV=%PROJECT_DIR%\.venv"
 
 @if not defined PROMPT @set PROMPT=$P$G
 
