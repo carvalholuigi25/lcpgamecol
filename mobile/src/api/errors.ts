@@ -54,7 +54,11 @@ export class NetworkError extends Error {
   override readonly cause: unknown;
 
   constructor(cause: unknown) {
-    super('The server could not be reached.');
+    super(
+      'The server could not be reached. (Reason: ' +
+        (cause instanceof Error ? cause.message : String(cause)) +
+        ')',
+    );
     this.cause = cause;
   }
 }

@@ -1,0 +1,39 @@
+services:
+  project-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    env_file:
+      - path: ./config.env
+        required: false
+    environment:
+      DATABASE_PATH: /data/mydb.db
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/workspace
+      - api_data:/data
+      - api_uploads:/workspace/uploads
+      - api_node_modules:/workspace/node_modules
+    command: ["npm", "run", "startwcontainer"]
+
+  mobile-web:
+    build:
+      context: .
+      dockerfile: mobile/Dockerfile
+    depends_on:
+      - project-api
+    environment:
+      EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./mobile:/workspace/mobile
+      - ./locales:/workspace/locales
+      - mobile_web_node_modules:/workspace/mobile/node_modules
+
+volumes:
+  api_data:
+  api_uploads:
+  api_node_modules:
+  mobile_web_node_modules:

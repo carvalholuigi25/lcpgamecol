@@ -78,6 +78,17 @@ describe('requests', () => {
     expect(authHeader(calls[1])).toBeUndefined();
   });
 
+  it('sends multipart bodies without setting the content type', async () => {
+    const { client, calls } = setup(() => json(201, { url: '/image.png' }));
+    const multipart = new FormData();
+    multipart.append('file', 'image');
+
+    await client.post('/images', undefined, { multipart });
+
+    expect(calls[0]?.init.body).toBe(multipart);
+    expect((calls[0]?.init.headers as Record<string, string>)['Content-Type']).toBeUndefined();
+  });
+
   it('returns undefined for 204 responses', async () => {
     const { client } = setup(() => new Response(null, { status: 204 }));
     await expect(client.post('/auth/logout')).resolves.toBeUndefined();

@@ -26,6 +26,7 @@ FAVORITE_GAMES_MAX = 3000
 IMAGE_URL_MAX_LENGTH = 2048
 USERNAME_PATH_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.@-]{0,63}$"
 UPLOAD_IMAGE_PATTERN = re.compile(r"^/admin/uploads/[0-9a-f]{32}(\?inline=true)?$")
+PROFILE_IMAGE_PATTERN = re.compile(r"^/users/profile-images/[0-9a-f]{32}$")
 
 router = APIRouter(prefix="/admin/users", tags=["admin"])
 
@@ -37,9 +38,11 @@ def validate_image_url(value: str | None) -> str | None:
         return None
     if len(value) > IMAGE_URL_MAX_LENGTH:
         raise ValueError(f"Image links must be {IMAGE_URL_MAX_LENGTH} characters or fewer.")
-    if UPLOAD_IMAGE_PATTERN.fullmatch(value) or (
-        value.startswith("/public/") and ".." not in value and "\\" not in value
-    ):
+    if UPLOAD_IMAGE_PATTERN.fullmatch(value):
+        return value
+    if PROFILE_IMAGE_PATTERN.fullmatch(value):
+        return value
+    if value.startswith("/public/") and ".." not in value and "\\" not in value:
         return value
     parts = urlsplit(value)
     if parts.scheme in ("http", "https") and parts.netloc:

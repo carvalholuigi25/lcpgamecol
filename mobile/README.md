@@ -22,12 +22,78 @@ later visits while the app refreshes them from the API. Only previously loaded p
 searches are available offline; edits and other actions still require a connection. The
 saved game data is cleared when you sign out.
 
+## Profile images
+
+On your own profile screen, choose **Change avatar** or **Change cover** to select and crop
+an image from your photo library. Images are limited by the server's upload size and format
+rules.
+
 ## Checks
 
 ```bash
 npm run check     # typecheck + lint + Jest (the CI job in .github/workflows/mobile.yml)
+npm run test:coverage  # Jest coverage report (or `npm run mobile:coverage` from the repo root)
 npm run format    # Prettier
 ```
+
+## Run the web app in Docker
+
+Build from the repository root so the image can include the shared translations:
+
+```bash
+docker build -f mobile/Dockerfile -t lcpgamecol-mobile-web .
+docker run --rm -p 8081:8081 -e EXPO_PUBLIC_API_URL=http://localhost:8000 lcpgamecol-mobile-web
+```
+
+Open `http://localhost:8081`. Set `EXPO_PUBLIC_API_URL` to the backend URL reachable by
+the browser; its value is bundled into the app at startup.
+
+To start the mobile web app and project API together, run this from the repository root:
+
+```bash
+docker compose -f docker-compose.mobile.yml up --build
+```
+
+Open `http://localhost:8081`; the API is available at `http://localhost:8000`. The
+containers mount the mobile source and share a persistent Docker volume for the API
+database and uploads. For a browser on another device, set `EXPO_PUBLIC_API_URL` to the
+host machine's LAN address before starting Compose.
+
+## Use the Android app with the Docker API
+
+The Android emulator/device stays on the host; Docker runs the project API and its asset
+watchers. Its SQLite database and uploads use Docker volumes, leaving host data untouched.
+Start the API container from the repository root:
+
+```bash
+docker compose -f docker-compose.android.yml up --build
+```
+
+In another host terminal, map the API ports to the connected Android target and point the
+app at the reversed host port:
+
+```powershell
+npm run mobile:android-map-localhost
+$env:EXPO_PUBLIC_API_URL = "http://localhost:8000"
+npm run mobile:android
+```
+
+The API is published on port `8000`; `8001` is published for the existing Android reverse
+mapping. If `config.env` does not exist yet, copy `config_sample.env.txt` and configure it
+before starting Compose.
+
+## Build an Android APK in Docker
+
+The `lcpgamecol-mobile-android` image includes Node, JDK 17, and the Android SDK toolchain.
+Build and run its one-shot debug APK builder from the repository root:
+
+```bash
+docker compose -f docker-compose.android.yml --profile apk-build run --build --rm mobile-android
+```
+
+The APK is written to `mobile/build/`. A debug APK loads JavaScript from Metro when launched,
+so keep the Expo development server running on the host. The Android emulator/device itself
+remains on the host.
 
 ## Build a local Android APK
 

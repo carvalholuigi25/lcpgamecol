@@ -1,10 +1,11 @@
+import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 
 from backend.database.migrate import apply_migrations
 
-DATABASE_PATH = Path(__file__).parent / "mydb.db"
+DATABASE_PATH = Path(os.environ.get("DATABASE_PATH", str(Path(__file__).parent / "mydb.db")))
 
 AUTOINCREMENT_TABLES = {
     "games": "id",

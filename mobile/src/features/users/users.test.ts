@@ -1,15 +1,25 @@
 import { api, ApiError } from '@/api';
+import { File as ExpoFile } from 'expo-file-system';
 
 import {
   filterUsers,
   initials,
   loadUserProfile,
+  uploadProfileImage,
   type AdminUser,
   type LeaderboardEntry,
 } from './services';
 
+jest.mock('expo-file-system', () => ({
+  File: jest.fn((uri: string) => new Blob([uri], { type: 'image/png' })),
+}));
+
 const getSpy = jest.spyOn(api, 'get');
-beforeEach(() => getSpy.mockReset());
+const postSpy = jest.spyOn(api, 'post');
+beforeEach(() => {
+  getSpy.mockReset();
+  postSpy.mockReset();
+});
 
 const admin = { username: 'boss', role: 'admin', permissions: [] };
 const viewer = { username: 'luigi', role: 'viewer', permissions: [] };
@@ -121,5 +131,27 @@ describe('filterUsers', () => {
     expect(filterUsers(users, 'example')).toEqual([users[0]]);
     expect(filterUsers(users, 'lui')).toEqual([users[1]]);
     expect(filterUsers(users, 'zzz')).toEqual([]);
+  });
+});
+
+describe('uploadProfileImage', () => {
+  it('uploads the selected image through the signed-in profile endpoint', async () => {
+    postSpy.mockResolvedValue({ url: '/users/me/profile/images/abc' });
+    const asset = {
+      uri: 'file:///avatar.png',
+      fileName: 'avatar.png',
+      mimeType: 'image/png',
+    };
+
+    await expect(uploadProfileImage('avatar', asset)).resolves.toEqual({
+      url: '/users/me/profile/images/abc',
+    });
+
+    expect(postSpy).toHaveBeenCalledWith(
+      '/users/me/profile/images/avatar',
+      undefined,
+      expect.objectContaining({ multipart: expect.any(FormData) }),
+    );
+    expect(ExpoFile).toHaveBeenCalledWith(asset.uri);
   });
 });

@@ -1,5 +1,7 @@
+import { File } from 'expo-file-system';
 import { api, ApiError, resolveAssetUrl } from '@/api';
 import type { SessionUser } from '@/auth';
+import { Platform } from 'react-native';
 
 // The backend returns these as untyped dicts (see routes/admin/users.py, routes/users/xp.py
 // and backend/gamification/xp.py), so their shapes are written out here.
@@ -100,6 +102,33 @@ export const fetchLeaderboard = (signal?: AbortSignal) =>
     query: { limit: LEADERBOARD_MAX },
     ...(signal ? { signal } : {}),
   });
+
+export type ProfileImageKind = 'avatar' | 'cover';
+
+/** Upload an image selected by Expo ImagePicker and save it to the caller's profile. */
+export function uploadProfileImage(
+  kind: ProfileImageKind,
+  asset: { uri: string; fileName?: string | null; mimeType?: string; file?: Blob },
+) {
+  const form = new FormData();
+  const extension =
+    asset.mimeType === 'image/png'
+      ? 'png'
+      : asset.mimeType === 'image/gif'
+        ? 'gif'
+        : asset.mimeType === 'image/webp'
+          ? 'webp'
+          : 'jpg';
+  const name = asset.fileName || `${kind}.${extension}`;
+  const file = asset.file ?? (Platform.OS === 'web' ? null : new File(asset.uri));
+  if (!file) {
+    throw new Error('Could not read the selected image.');
+  }
+  form.append('file', file, name);
+  return api.post<{ url: string }>(`/users/me/profile/images/${kind}`, undefined, {
+    multipart: form,
+  });
+}
 
 export const isAdmin = (user: SessionUser | null) => user?.role === ROLE_ADMIN;
 

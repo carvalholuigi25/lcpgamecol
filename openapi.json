@@ -252,6 +252,47 @@
         ]
       }
     },
+    "/users/profile-images/{upload_id}": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get Profile Image",
+        "operationId": "get_profile_image_users_profile_images__upload_id__get",
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": [
@@ -354,6 +395,71 @@
             "OAuth2PasswordBearer": []
           }
         ]
+      }
+    },
+    "/users/me/profile/images/{image_kind}": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Upload Profile Image",
+        "operationId": "upload_profile_image_users_me_profile_images__image_kind__post",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "image_kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "avatar",
+                "cover"
+              ],
+              "type": "string",
+              "title": "Image Kind"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_profile_image_users_me_profile_images__image_kind__post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Upload Profile Image Users Me Profile Images  Image Kind  Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/users/me/permissions": {
@@ -1942,7 +2048,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "default": 11,
+              "default": 12,
               "title": "Month"
             }
           },
@@ -1952,7 +2058,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "default": 30,
+              "default": 14,
               "title": "Day"
             }
           },
@@ -6553,6 +6659,20 @@
           "file"
         ],
         "title": "Body_upload_file_admin_uploads_post"
+      },
+      "Body_upload_profile_image_users_me_profile_images__image_kind__post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_profile_image_users_me_profile_images__image_kind__post"
       },
       "ChallengeBody": {
         "properties": {

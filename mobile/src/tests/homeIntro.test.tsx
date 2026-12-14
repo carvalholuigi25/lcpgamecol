@@ -1,8 +1,13 @@
 import { renderHook } from '@testing-library/react-native';
+import { gsap } from 'gsap';
 
 import { bakeHomeIntro, useHomeIntro } from '@/features/home/homeIntro';
 
 const REST = { opacity: 1, y: 0, scale: 1, rotate: 0 };
+
+afterAll(() => {
+  gsap.ticker.sleep();
+});
 
 const frameAt = (track: ReturnType<typeof bakeHomeIntro>['tracks'][number], sample: number) => ({
   opacity: track.opacity.at(sample),

@@ -50,6 +50,14 @@ const config: ExpoConfig = {
     ['expo-localization', { supportedLocales: ['en', 'pt', 'de', 'fr', 'it', 'es', 'ja', 'hu'] }],
     'expo-secure-store',
     'expo-sqlite',
+    'expo-status-bar',
+    [
+      'expo-image-picker',
+      {
+        photosPermission:
+          'Allow lcpgamecol to access your photos to set your profile avatar or cover.',
+      },
+    ],
     // Native splash shown before JS loads; matches the in-app splash (src/app/index.tsx)
     // and the theme background tokens (src/theme/tokens.ts).
     [

@@ -1,0 +1,39 @@
+services:
+  project-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    env_file:
+      - path: ./config.env
+        required: false
+    environment:
+      DATABASE_PATH: /data/mydb.db
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+    volumes:
+      - .:/workspace
+      - api_data:/data
+      - api_uploads:/workspace/uploads
+      - api_node_modules:/workspace/node_modules
+      - mobile_node_modules:/workspace/mobile/node_modules
+      - mobile_android:/workspace/mobile/android
+    command: ["npm", "run", "startwcontainer"]
+
+  mobile-android:
+    image: lcpgamecol-mobile-android
+    build:
+      context: .
+      dockerfile: Dockerfile.mobile-android
+    profiles:
+      - apk-build
+    volumes:
+      - ./mobile/build:/workspace/mobile/build
+    command: ["npm", "run", "android:apk:debug"]
+
+volumes:
+  api_data:
+  api_uploads:
+  api_node_modules:
+  mobile_node_modules:
+  mobile_android:

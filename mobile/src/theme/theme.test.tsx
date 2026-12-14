@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { Appearance, Platform, Text } from 'react-native';
 
 import { ThemeProvider, colors, resolveScheme, useThemeSettings } from './index';
 
@@ -42,5 +42,23 @@ describe('ThemeProvider', () => {
 
     expect(screen.getByText('dark')).toBeTruthy();
     expect(settings?.theme.colors.background).toBe(colors.dark.background);
+  });
+
+  it('does not set native appearance on web', async () => {
+    const platform = jest.replaceProperty(Platform, 'OS', 'web');
+    const setColorScheme = jest.spyOn(Appearance, 'setColorScheme');
+
+    try {
+      await render(
+        <ThemeProvider initialPreference="dark">
+          <Probe />
+        </ThemeProvider>,
+      );
+
+      expect(setColorScheme).not.toHaveBeenCalled();
+    } finally {
+      setColorScheme.mockRestore();
+      platform.restore();
+    }
   });
 });

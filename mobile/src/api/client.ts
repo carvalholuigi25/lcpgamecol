@@ -13,6 +13,8 @@ export type RequestOptions = {
   json?: unknown;
   /** Sent as application/x-www-form-urlencoded (the OAuth2 /auth/token form). */
   form?: Record<string, string>;
+  /** Sent as multipart/form-data; the platform adds the required boundary header. */
+  multipart?: FormData;
   query?: Query;
   headers?: Record<string, string>;
   /** Attach credentials and retry once through /auth/refresh after a 401 (default true). */
@@ -53,13 +55,15 @@ export function createApiClient({
 
   async function send(path: string, options: RequestOptions, bearer: string | null) {
     const headers: Record<string, string> = { Accept: 'application/json', ...options.headers };
-    let body: string | undefined;
+    let body: BodyInit | undefined;
     if (options.json !== undefined) {
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify(options.json);
     } else if (options.form) {
       headers['Content-Type'] = 'application/x-www-form-urlencoded';
       body = new URLSearchParams(options.form).toString();
+    } else if (options.multipart) {
+      body = options.multipart;
     }
     // On the web the HttpOnly cookies carry auth; tokens never go into headers there.
     if (bearer && !tokens.usesCookies) headers.Authorization = `Bearer ${bearer}`;
