@@ -1,8 +1,9 @@
 services:
-  project-api:
+  lcpgamecol-api:
     build:
       context: .
-      dockerfile: Dockerfile.api
+      dockerfile: Dockerfile
+      target: api
     env_file:
       - path: ./config.env
         required: false
@@ -20,9 +21,10 @@ services:
   mobile-web:
     build:
       context: .
-      dockerfile: mobile/Dockerfile
+      dockerfile: Dockerfile
+      target: mobile-web
     depends_on:
-      - project-api
+      - lcpgamecol-api
     environment:
       EXPO_PUBLIC_API_URL: ${EXPO_PUBLIC_API_URL:-http://localhost:8000}
     ports:

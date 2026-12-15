@@ -41,7 +41,7 @@ npm run format    # Prettier
 Build from the repository root so the image can include the shared translations:
 
 ```bash
-docker build -f mobile/Dockerfile -t lcpgamecol-mobile-web .
+docker build --target mobile-web -t lcpgamecol-mobile-web .
 docker run --rm -p 8081:8081 -e EXPO_PUBLIC_API_URL=http://localhost:8000 lcpgamecol-mobile-web
 ```
 

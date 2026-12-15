@@ -1,8 +1,9 @@
 services:
-  project-api:
+  lcpgamecol-api:
     build:
       context: .
-      dockerfile: Dockerfile.api
+      dockerfile: Dockerfile
+      target: api
     env_file:
       - path: ./config.env
         required: false
@@ -24,7 +25,10 @@ services:
     image: lcpgamecol-mobile-android
     build:
       context: .
-      dockerfile: Dockerfile.mobile-android
+      dockerfile: Dockerfile
+      target: mobile-android
+    depends_on:
+      - lcpgamecol-api
     profiles:
       - apk-build
     volumes:
