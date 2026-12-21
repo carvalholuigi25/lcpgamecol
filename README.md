@@ -80,6 +80,30 @@ This builds the CSS, minifies the JavaScript, and starts the development server 
 npm run startapp
 ```
 
+### Launchers
+
+The Avalonia desktop launcher and Rust terminal launcher load available commands from
+the root and `mobile/package.json` files:
+
+```powershell
+npm run launcher:desktop
+npm run launcher:cli
+```
+
+They require the .NET 11 SDK, Rust, Node.js/npm, and Git. The desktop launcher has
+White, Dark, Auto (light during the day and dark overnight), and Liquid Glass
+(translucent glass-inspired surfaces) themes. Use **Check updates**
+to fetch the current Git branch's remote and compare incoming commits; it does not
+change the working tree. The desktop launcher stops the full process tree started by
+a selected script. Run its process-lifecycle regression test with:
+
+```powershell
+dotnet test launchers\dotnet\LcpGameCollection.Launcher.Tests
+```
+
+The Liquid Glass theme uses [LiquidGlassAvaloniaUI](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI)
+for its Avalonia-native backdrop and optical surfaces.
+
 The app is available at:
 
 - Games library: <http://127.0.0.1:8000/library>

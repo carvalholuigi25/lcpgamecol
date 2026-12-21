@@ -48,6 +48,8 @@
     "mobile:android:scrsh": "cd mobile/scripts && cross-env NODE_ENV=development RELEASE_CHANNEL=development bash startandroid.sh --api-url http://10.0.2.2:8000",
     "mobile:android:scrsh:dev": "cd mobile/scripts && cross-env NODE_ENV=development RELEASE_CHANNEL=development bash startandroid.sh device --api-url http://0.0.0.0:8000",
     "db:make": "python -m backend.database.migrate make",
+    "launcher:desktop": "dotnet run --project launchers/dotnet/LcpGameCollection.Launcher",
+    "launcher:cli": "cargo run --manifest-path launchers/rust/Cargo.toml",
     "db:migrate": "python -m backend.database.migrate migrate",
     "db:check": "python -m backend.database.migrate check",
     "db:status": "python -m backend.database.migrate status",
