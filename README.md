@@ -110,6 +110,7 @@ The app is available at:
 - Local HTTPS games library: <https://localhost:8000/library> (after generating the development certificate and starting the HTTPS server)
 - Upcoming releases: <http://127.0.0.1:8000/library/releases>
 - Your profile (any signed-in user): <http://127.0.0.1:8000/profile>
+- Command chatbot (any signed-in user): <http://127.0.0.1:8000/chatbot>
 - Feedback (any signed-in user; administrators also answer it here): <http://127.0.0.1:8000/feedback>
 - Reset a forgotten password: <http://127.0.0.1:8000/reset-password>
 - Administrator dashboard: <http://127.0.0.1:8000/admin>
@@ -132,6 +133,7 @@ The seed data is defined in `backend/database/seed.sql`; running the seeder more
 
 - Create, browse, search, update, and delete games and achievements through the API.
 - Browse and search the game library, view release information, and manage collection data through the browser pages.
+- Use the command-only chatbot on the web or mobile app. It supports `help`, `time`, `date`, `hello`, `gameslist`, `gamesrelease`, `collection`, `rank`, `xp`, `myfavoritegames`, `gameswishlist`, and `searchgames <title>`; it does not use AI or external services.
 - Review collection statistics in the administrator dashboard. Dashboard data and write operations require the `admin` role.
 - Import and export the complete game library from the admin records panel as JSON, XML, CSV, Markdown, or PDF.
 - Move between pages with the sidebar, on every page once you're signed in. Its **Activity** group at the top has notifications, messages, and feedback; administrators also see the dashboard and tools groups. The menu button shows or hides it; on wide screens it collapses to icons, and on small screens it opens as an overlay.

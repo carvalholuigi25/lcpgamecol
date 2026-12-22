@@ -1411,6 +1411,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/chatbot/command": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Chatbot Command */
+        post: operations["run_chatbot_command_chatbot_command_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/dashboard": {
         parameters: {
             query?: never;
@@ -2101,6 +2118,18 @@ export interface components {
         ChallengeBody: {
             /** Challenge Token */
             challenge_token: string;
+        };
+        /** ChatbotCommand */
+        ChatbotCommand: {
+            /** Message */
+            message: string;
+        };
+        /** ChatbotReply */
+        ChatbotReply: {
+            /** Command */
+            command: string;
+            /** Reply */
+            reply: string;
         };
         /** ClientConfig */
         ClientConfig: {
@@ -5780,6 +5809,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: number | string;
                     };
+                };
+            };
+        };
+    };
+    run_chatbot_command_chatbot_command_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatbotCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatbotReply"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -19,6 +19,7 @@
     users: "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1m6.5-9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 19v-1a4 4 0 0 0-3-3.9M16 3.1a3.5 3.5 0 0 1 0 6.8",
     feedback: "M4 5h16v11H9l-5 4zM8 9h8m-8 3h5",
     games: "M6 9h4m-2-2v4m7-1h.01M18 8h.01M7 5h10a4 4 0 0 1 4 4v4a3 3 0 0 1-5.4 1.8L14 13h-4l-1.6 1.8A3 3 0 0 1 3 13V9a4 4 0 0 1 4-4z",
+    chatbot: "M4 5h16v11H9l-5 4zm4 4h8m-8 4h5",
     releases: "M5 5h14v15H5zM5 9h14M9 3v4m6-4v4",
     profile: "M19 20v-1a5 5 0 0 0-5-5h-4a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
     docs: "M9 8l-4 4 4 4m6-8l4 4-4 4",
@@ -55,6 +56,7 @@
       links: [
         ["/library", "games", "Games"],
         ["/library/releases", "releases", "Releases"],
+        ["/chatbot", "chatbot", "Chatbot"],
         ["/profile", "profile", "My profile"],
         ["/docs", "docs", "API docs"],
       ],

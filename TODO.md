@@ -58,6 +58,7 @@ Planned work and known gaps. Move items to `CHANGELOG.md` when they ship.
 
 ## Other
 
+- [x] Add the command-only web and mobile chatbot with the requested library and profile commands.
 - [x] Add the language hungary
 - [x] Add small and responsive logos for platform in game details (if unavaliable, hide it)
 - [x] In admin page, when the records is hidden by clicked showed records button, hide export / import games stuff.

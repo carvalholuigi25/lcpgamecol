@@ -417,6 +417,11 @@ def read_feedback_page() -> FileResponse:
     return FileResponse(PAGES_DIRECTORY / "users" / "feedback.html", media_type="text/html")
 
 
+@app.get("/chatbot", include_in_schema=False)
+def read_chatbot_page() -> FileResponse:
+    return FileResponse(PAGES_DIRECTORY / "chatbot.html", media_type="text/html")
+
+
 @app.get("/admin", include_in_schema=False)
 def read_admin_page() -> FileResponse:
     return FileResponse(PAGES_DIRECTORY / "admin" / "admin.html", media_type="text/html")

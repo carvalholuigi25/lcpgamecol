@@ -2058,7 +2058,7 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "default": 14,
+              "default": 22,
               "title": "Day"
             }
           },
@@ -4771,6 +4771,52 @@
         ]
       }
     },
+    "/chatbot/command": {
+      "post": {
+        "tags": [
+          "chatbot"
+        ],
+        "summary": "Run Chatbot Command",
+        "operationId": "run_chatbot_command_chatbot_command_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatbotCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatbotReply"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ]
+      }
+    },
     "/admin/dashboard": {
       "get": {
         "tags": [
@@ -6688,6 +6734,39 @@
           "challenge_token"
         ],
         "title": "ChallengeBody"
+      },
+      "ChatbotCommand": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ChatbotCommand"
+      },
+      "ChatbotReply": {
+        "properties": {
+          "command": {
+            "type": "string",
+            "title": "Command"
+          },
+          "reply": {
+            "type": "string",
+            "title": "Reply"
+          }
+        },
+        "type": "object",
+        "required": [
+          "command",
+          "reply"
+        ],
+        "title": "ChatbotReply"
       },
       "ClientConfig": {
         "properties": {
