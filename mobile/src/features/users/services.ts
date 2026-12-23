@@ -64,6 +64,13 @@ export type LeaderboardEntry = XpSummary & {
 /** GET /users/me/profile — the caller's own profile plus their wishlist. */
 type MyProfile = Omit<AdminUser, 'rank'> & { wishlist_games: GameSummary[] };
 
+/** Fetch only the caller's own avatar for lightweight uses such as chat messages. */
+export async function fetchMyAvatar(signal?: AbortSignal): Promise<string | null> {
+  const options = signal ? { signal } : {};
+  const profile = await api.get<Pick<MyProfile, 'avatar_url'>>('/users/me/profile', options);
+  return resolveAssetUrl(profile.avatar_url);
+}
+
 /** Everything the user details screen can show, whatever the source. */
 export type UserProfile = {
   username: string;

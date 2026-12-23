@@ -64,6 +64,8 @@
               <button type="button" data-command="time">time</button>
               <button type="button" data-command="date">date</button>
               <button type="button" data-command="hello">hello</button>
+              <button type="button" data-command="intro">intro</button>
+              <button type="button" data-command="initmsg">initmsg</button>
               <button type="button" data-command="gameslist">gameslist</button>
               <button type="button" data-command="gamesrelease">gamesrelease</button>
               <button type="button" data-command="collection">collection</button>
@@ -76,14 +78,24 @@
           </div>
           <ol id="chatbot-messages" class="chatbot-messages" aria-live="polite" aria-relevant="additions">
             <li class="chatbot-message chatbot-message-bot">
-              <span class="chatbot-speaker">Helper</span>
-              <p>Hi! Type help to see what I can do.</p>
+              <span class="chatbot-avatar" role="img" aria-label="Helper avatar">
+                <img src="/public/images/favicon.svg" alt="" />
+              </span>
+              <div class="chatbot-bubble">
+                <span class="chatbot-speaker">Helper</span>
+                <p>Hi! Type help to see what I can do.</p>
+              </div>
             </li>
           </ol>
           <form id="chatbot-form" class="chatbot-form">
-            <label class="visually-hidden" for="chatbot-input">Enter a command</label>
+            <label class="hidden" for="chatbot-input">Enter a command</label>
             <input id="chatbot-input" name="message" maxlength="256" autocomplete="off" placeholder="Try: searchgames Celeste" required />
-            <button id="chatbot-send" class="primary-button" type="submit">Send</button>
+            <button id="chatbot-clear" class="secondary-button" type="button">
+              Clear
+            </button>
+            <button id="chatbot-send" class="primary-button ms-1" type="submit">
+              Send
+            </button>
           </form>
           <p id="chatbot-status" class="chatbot-status" role="status" aria-live="polite"></p>
         </section>

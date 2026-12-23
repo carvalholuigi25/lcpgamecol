@@ -20,6 +20,8 @@ COMMANDS = (
     "time",
     "date",
     "hello",
+    "intro",
+    "initmsg",
     "gameslist",
     "gamesrelease",
     "collection",
@@ -142,18 +144,45 @@ def _search_games(query: str) -> tuple[list[sqlite3.Row], int]:
     pattern = f"%{escaped}%"
     with closing(get_connection()) as connection:
         total = connection.execute(
-            "SELECT COUNT(*) FROM games WHERE title LIKE ? ESCAPE ? COLLATE NOCASE",
+            "SELECT COUNT(*) FROM games WHERE title COLLATE NOCASE LIKE ? ESCAPE ?",
             (pattern, "\\"),
         ).fetchone()[0]
         rows = connection.execute(
             """
-            SELECT title, release_year FROM games
-            WHERE title LIKE ? ESCAPE ? COLLATE NOCASE
+            SELECT title, genre, release_year, release_date, platforms, description,
+                   developer_name, publisher_name
+            FROM games
+            WHERE title COLLATE NOCASE LIKE ? ESCAPE ?
             ORDER BY title COLLATE NOCASE LIMIT ?
             """,
             (pattern, "\\", LIST_LIMIT),
         ).fetchall()
     return rows, total
+
+
+def _format_game_search_results(
+    rows: Sequence[sqlite3.Row], total: int, query: str
+) -> str:
+    heading = f'Search results for "{query}"'
+    if not total:
+        return f"{heading}\nNo games found."
+
+    lines = [f"{heading} ({total}):"]
+    for row in rows:
+        lines.append(f"- {row['title']}")
+        for label, value in (
+            ("Genre", row["genre"]),
+            ("Release date", row["release_date"] or row["release_year"]),
+            ("Platforms", row["platforms"]),
+            ("Description", row["description"]),
+            ("Developer", row["developer_name"]),
+            ("Publisher", row["publisher_name"]),
+        ):
+            if value:
+                lines.append(f"  {label}: {value}")
+    if total > len(rows):
+        lines.append(f"...and {total - len(rows)} more.")
+    return "\n".join(lines)
 
 
 def execute_command(message: str, principal: Principal) -> ChatbotReply:
@@ -171,6 +200,13 @@ def execute_command(message: str, principal: Principal) -> ChatbotReply:
         reply = f"Server date: {date.today().isoformat()}"
     elif command == "hello":
         reply = f"Hello, {principal.username}!"
+    elif command == "intro":
+        reply = (
+            "I am a simple command helper for the game library. You can ask me about the games in the library, "
+            "their release dates, or your personal collection."
+        )
+    elif command == "initmsg":
+        reply = f"Hi! Type help to see what I can do."
     elif command == "gameslist":
         games, total = _library_games()
         reply = _format_games(games, total, "Games in the library")
@@ -205,7 +241,7 @@ def execute_command(message: str, principal: Principal) -> ChatbotReply:
             reply = "Usage: searchgames <title>"
         else:
             games, total = _search_games(argument)
-            reply = _format_games(games, total, f'Search results for "{argument}"')
+            reply = _format_game_search_results(games, total, argument)
     else:
         reply = "I don't recognize that command. Type help to see available commands."
 

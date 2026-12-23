@@ -12,8 +12,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, makeStyles } from '@/components';
+import { Avatar, Button, makeStyles } from '@/components';
 import { sendChatbotCommand } from '@/features/chatbot/services';
+import { fetchMyAvatar } from '@/features/users';
+import { useRequest } from '@/hooks/useRequest';
 import { useTheme } from '@/theme';
 
 const commands = [
@@ -21,6 +23,8 @@ const commands = [
   'time',
   'date',
   'hello',
+  'intro',
+  'initmsg',
   'gameslist',
   'gamesrelease',
   'collection',
@@ -39,6 +43,10 @@ export default function ChatbotScreen() {
   const styles = makeStyles(theme);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const transcriptRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const { data: userAvatar, error: avatarError } = useRequest<string | null>(
+    'chatbot-user-avatar',
+    (signal) => fetchMyAvatar(signal),
+  );
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
     { role: 'helper', text: t('Hi! Type help to see what I can do.') },
@@ -131,31 +139,50 @@ export default function ChatbotScreen() {
               {messages.map((message, index) => (
                 <View
                   key={`${index}-${message.role}`}
-                  style={[
-                    {
-                      alignSelf: message.role === 'you' ? 'flex-end' : 'flex-start',
-                      maxWidth: '92%',
+                  style={{
+                    width: '100%',
+                    flexDirection: message.role === 'you' ? 'row-reverse' : 'row',
+                    justifyContent: 'flex-start',
+                    alignItems: 'flex-end',
+                    gap: theme.spacing.xs,
+                  }}
+                >
+                  <Avatar
+                    uri={message.role === 'you' ? userAvatar : require('@assets/logo.png')}
+                    label={t(message.role === 'you' ? 'You' : 'Helper')
+                      .slice(0, 1)
+                      .toUpperCase()}
+                    size={36}
+                    ring
+                    accessibilityLabel={t(message.role === 'you' ? 'You' : 'Helper')}
+                  />
+                  <View
+                    style={{
+                      flexShrink: 1,
+                      maxWidth: '90%',
                       padding: theme.spacing.sm,
                       borderRadius: theme.radius.md,
                       backgroundColor:
                         message.role === 'you' ? theme.colors.primary : theme.colors.surface,
-                    },
-                  ]}
-                >
-                  <Text style={styles.muted}>{t(message.role === 'you' ? 'You' : 'Helper')}</Text>
-                  <Text
-                    style={[
-                      styles.body,
-                      {
-                        color: message.role === 'you' ? theme.colors.onPrimary : theme.colors.text,
-                      },
-                    ]}
+                    }}
                   >
-                    {message.text}
-                  </Text>
+                    <Text style={styles.muted}>{t(message.role === 'you' ? 'You' : 'Helper')}</Text>
+                    <Text
+                      style={[
+                        styles.body,
+                        {
+                          color:
+                            message.role === 'you' ? theme.colors.onPrimary : theme.colors.text,
+                        },
+                      ]}
+                    >
+                      {message.text}
+                    </Text>
+                  </View>
                 </View>
               ))}
             </ScrollView>
+            {avatarError ? <Text style={styles.danger}>{avatarError}</Text> : null}
             <TextInput
               ref={inputRef}
               value={input}

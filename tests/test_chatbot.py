@@ -35,6 +35,9 @@ def library(client):
             "genre": "Platformer",
             "release_year": 2018,
             "release_date": "2018-01-25",
+            "description": "A challenging platforming adventure.",
+            "platforms": "PC",
+            "developer_name": "Maddy Makes Games",
         },
         {
             "title": "Upcoming Quest",
@@ -64,6 +67,7 @@ def test_web_chatbot_page_is_registered(client):
         'data-modules="core/loading core/i18n core/language_flags core/preferences '
         'core/sidebar chatbot"'
     ) in response.text
+    assert 'class="chatbot-avatar" role="img" aria-label="Helper avatar"' in response.text
 
 
 def test_chatbot_commands_use_library_and_user_data(client, library):
@@ -95,7 +99,13 @@ def test_chatbot_commands_use_library_and_user_data(client, library):
     assert "15 XP" in command(client, library, "xp").json()["reply"]
     assert "Celeste" in command(client, library, "myfavoritegames").json()["reply"]
     assert "Celeste" in command(client, library, "gameswishlist").json()["reply"]
-    assert "Celeste" in command(client, library, "searchgames cele").json()["reply"]
+    search_reply = command(client, library, "searchgames CELESTE").json()["reply"]
+    assert "- Celeste" in search_reply
+    assert "Genre: Platformer" in search_reply
+    assert "Release date: 2018-01-25" in search_reply
+    assert "Platforms: PC" in search_reply
+    assert "Description: A challenging platforming adventure." in search_reply
+    assert "Developer: Maddy Makes Games" in search_reply
 
 
 def test_chatbot_search_requires_a_term_and_treats_wildcards_literally(client, library):

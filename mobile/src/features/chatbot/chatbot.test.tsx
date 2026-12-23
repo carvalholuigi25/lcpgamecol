@@ -8,8 +8,13 @@ import { ThemeProvider } from '@/theme';
 import ChatbotScreen from '../../app/(tabs)/chatbot';
 
 const postSpy = jest.spyOn(api, 'post');
+const getSpy = jest.spyOn(api, 'get');
 
-beforeEach(() => postSpy.mockReset());
+beforeEach(() => {
+  postSpy.mockReset();
+  getSpy.mockReset();
+  getSpy.mockResolvedValue({ avatar_url: '/admin/uploads/avatar.png' } as never);
+});
 
 it('sends typed commands to the command API and displays the fixed reply', async () => {
   postSpy.mockResolvedValue({
@@ -34,4 +39,13 @@ it('sends typed commands to the command API and displays the fixed reply', async
   await waitFor(() =>
     expect(screen.getByText('Search results for "Celeste" (1):\n- Celeste (2018)')).toBeTruthy(),
   );
+  expect(getSpy).toHaveBeenCalledWith(
+    '/users/me/profile',
+    expect.objectContaining({ signal: expect.anything() }),
+  );
+  expect(screen.getByLabelText('You').props.children.props.source).toMatch(/avatar\.png$/);
+  expect(screen.getByLabelText('You')).toBeTruthy();
+  const helperAvatars = screen.getAllByLabelText('Helper');
+  expect(helperAvatars).toHaveLength(2);
+  expect(helperAvatars.every((avatar) => avatar.props.children.props.source)).toBe(true);
 });
