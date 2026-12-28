@@ -18,7 +18,7 @@ RUN mkdir -p "${ANDROID_HOME}/cmdline-tools" \
     && yes | sdkmanager --licenses >/dev/null \
     && sdkmanager --channel=3 \
         "build-tools;37.0.0" \
-        "cmake;4.1.2" \
+        "cmake;4.4.5" \
         "ndk;27.1.12297006" \
         "platform-tools" \
         "platforms;android-37.0"

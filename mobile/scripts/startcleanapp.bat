@@ -29,8 +29,8 @@ REM https://docs.expo.dev/troubleshooting/windows-long-paths/
 REM https://developer.android.com/studio/projects/configure-cmake?hl=pt-br
 REM https://github.com/expo/expo/issues/51861#issuecomment-6400953665
 @REM  set ANDROID_HOME=c:\andstudio
-set ANDROID_CMAKE_HOME=c:\andstudio\cmake
-set ANDROID_CMAKE_VERSION=4.2.1
+set ANDROID_CMAKE_HOME=c:\asdk\Sdk\cmake\4.4.5
+set ANDROID_CMAKE_VERSION=4.4.5
 
 npm i
 npm cache clean --force

@@ -1,6 +1,16 @@
 const { withProjectBuildGradle } = require('expo/config-plugins');
 
 const marker = '// Keep native CMake builds working with long Windows paths';
+const cmakeVersionSetting = '      android.externalNativeBuild.cmake.version = lcpCmakeVersion';
+const legacyCmakePolicyArgument =
+  "android.externalNativeBuild.cmake.arguments.add('-DCMAKE_POLICY_VERSION_MINIMUM=3.5')";
+const cmakePolicyArgument =
+  "android.defaultConfig.externalNativeBuild.cmake.arguments.add('-DCMAKE_POLICY_VERSION_MINIMUM=3.5')";
+const cmakePolicyCompatibility = [
+  "      if (lcpCmakeVersion.tokenize('.')[0].toInteger() >= 4) {",
+  `        ${cmakePolicyArgument}`,
+  '      }',
+].join('\n');
 
 // On Windows:
 //  1. Move CMake staging dirs to a short root (%USERPROFILE%\.cxx\<project>).
@@ -11,8 +21,20 @@ const marker = '// Keep native CMake builds working with long Windows paths';
 //     Override with the ANDROID_CMAKE_VERSION env var if needed.
 const withShortWindowsCmakePaths = (config) =>
   withProjectBuildGradle(config, (config) => {
-    const { contents } = config.modResults;
+    let { contents } = config.modResults;
     if (contents.includes(marker)) {
+      if (contents.includes(legacyCmakePolicyArgument)) {
+        contents = contents.replace(legacyCmakePolicyArgument, cmakePolicyArgument);
+      }
+      if (!contents.includes(cmakePolicyArgument)) {
+        if (!contents.includes(cmakeVersionSetting)) {
+          throw new Error('Could not update the existing Windows CMake Gradle configuration.');
+        }
+        const lineEnding = contents.includes('\r\n') ? '\r\n' : '\n';
+        const policyBlock = cmakePolicyCompatibility.split('\n').join(lineEnding);
+        contents = contents.replace(cmakeVersionSetting, `${cmakeVersionSetting}${lineEnding}${policyBlock}`);
+      }
+      config.modResults.contents = contents;
       return config;
     }
 
@@ -56,6 +78,7 @@ subprojects { subproject ->
     android.externalNativeBuild.cmake.buildStagingDirectory = new File(buildRoot, modulePath)
     if (lcpCmakeVersion) {
       android.externalNativeBuild.cmake.version = lcpCmakeVersion
+${cmakePolicyCompatibility}
     }
   }
   subproject.plugins.withId('com.android.library', configureCmake)
