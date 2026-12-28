@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useTheme } from '@/theme';
@@ -9,13 +9,15 @@ export function Avatar({
   label,
   size = 44,
   ring = false,
+  accessibilityLabel,
 }: {
-  uri: string | null;
+  uri: ImageSource | string | number | null;
   /** Initials shown when there is no picture. */
   label: string;
   size?: number;
   /** Draw a background-coloured ring (for avatars overlapping a cover image). */
   ring?: boolean;
+  accessibilityLabel?: string;
 }) {
   const { colors } = useTheme();
   const box = {
@@ -27,7 +29,14 @@ export function Avatar({
   };
 
   return (
-    <View style={[styles.box, box]} accessibilityElementsHidden importantForAccessibility="no">
+    <View
+      style={[styles.box, box]}
+      accessible={Boolean(accessibilityLabel)}
+      accessibilityRole={accessibilityLabel ? 'image' : undefined}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityElementsHidden={!accessibilityLabel}
+      importantForAccessibility={accessibilityLabel ? 'yes' : 'no'}
+    >
       {uri ? (
         <Image source={uri} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
       ) : (

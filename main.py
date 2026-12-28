@@ -43,6 +43,7 @@ from backend.mail.mailer import email_problem
 from backend.realtime.hub import router as realtime_router
 from error_pages.error_pages import ERROR_PAGE_FILES, accepts_html, error_page_response
 from routes import router
+from routes.users.profile import public_images_router
 from routes.admin.uploads import UploadBodyLimitMiddleware
 
 PAGES_DIRECTORY = Path(__file__).parent / "pages"
@@ -416,6 +417,11 @@ def read_feedback_page() -> FileResponse:
     return FileResponse(PAGES_DIRECTORY / "users" / "feedback.html", media_type="text/html")
 
 
+@app.get("/chatbot", include_in_schema=False)
+def read_chatbot_page() -> FileResponse:
+    return FileResponse(PAGES_DIRECTORY / "chatbot.html", media_type="text/html")
+
+
 @app.get("/admin", include_in_schema=False)
 def read_admin_page() -> FileResponse:
     return FileResponse(PAGES_DIRECTORY / "admin" / "admin.html", media_type="text/html")
@@ -451,6 +457,7 @@ def read_workspace_page(_username: str = Depends(get_current_user)) -> FileRespo
 def read_health_root(_username: str = Depends(get_current_user)) -> dict[str, str]:
     return {"message": "Games API is running"}
 
+app.include_router(public_images_router)
 app.include_router(router)
 app.include_router(realtime_router)
 app.include_router(account_router)

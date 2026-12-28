@@ -1,18 +1,22 @@
 import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { Link, router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { resolveAssetUrl } from '@/api';
 import { useSession } from '@/auth';
 import { Avatar, Button, Loading, makeStyles, Pill } from '@/components';
-import { formatRating } from '@/features/games';
+import { errorMessage, formatRating } from '@/features/games';
 import {
   initials,
   isAdmin,
   loadUserProfile,
   ROLE_ADMIN,
   sameUser,
+  uploadProfileImage,
+  type ProfileImageKind,
   type GameSummary,
   type UserProfile,
 } from '@/features/users';
@@ -81,6 +85,28 @@ function Profile({
   const shared = makeStyles(theme);
   const styles = makeProfileStyles(theme);
   const { level } = profile;
+  const [uploading, setUploading] = useState<ProfileImageKind | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  async function changeImage(kind: ProfileImageKind) {
+    setUploadError(null);
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: kind === 'avatar' ? [1, 1] : [16, 9],
+        quality: 0.9,
+      });
+      if (result.canceled) return;
+      setUploading(kind);
+      await uploadProfileImage(kind, result.assets[0]!);
+      onRefresh();
+    } catch (error) {
+      setUploadError(errorMessage(error));
+    } finally {
+      setUploading(null);
+    }
+  }
 
   const facts: [string, string][] = [];
   if (profile.location) facts.push([t('Location'), profile.location]);
@@ -109,6 +135,17 @@ function Profile({
         {profile.coverUrl ? (
           <Image source={profile.coverUrl} style={StyleSheet.absoluteFill} contentFit="cover" />
         ) : null}
+        {isMe ? (
+          <View style={styles.coverAction}>
+            <Button
+              variant="secondary"
+              label={t('Change cover')}
+              onPress={() => void changeImage('cover')}
+              loading={uploading === 'cover'}
+              disabled={!!uploading}
+            />
+          </View>
+        ) : null}
       </View>
       <View style={styles.identity}>
         <Avatar
@@ -117,6 +154,15 @@ function Profile({
           size={AVATAR_SIZE}
           ring
         />
+        {isMe ? (
+          <Button
+            variant="link"
+            label={t('Change avatar')}
+            onPress={() => void changeImage('avatar')}
+            loading={uploading === 'avatar'}
+            disabled={!!uploading}
+          />
+        ) : null}
         <Text style={shared.heading} accessibilityRole="header">
           {profile.displayName}
         </Text>
@@ -146,6 +192,12 @@ function Profile({
       </View>
 
       <View style={[shared.container, { gap: theme.spacing.lg }]}>
+        {uploadError ? (
+          <Text style={styles.uploadError} accessibilityRole="alert">
+            {uploadError}
+          </Text>
+        ) : null}
+
         {/* Level card */}
         <View style={styles.card}>
           <View style={styles.levelRow}>
@@ -266,12 +318,14 @@ function GameShelf({ title, games }: { title: string; games: GameSummary[] }) {
 function makeProfileStyles({ colors, spacing, radius, typography }: Theme) {
   return StyleSheet.create({
     cover: { height: COVER_HEIGHT, backgroundColor: colors.primarySoft, overflow: 'hidden' },
+    coverAction: { position: 'absolute', right: spacing.md, bottom: spacing.md },
     identity: {
       alignItems: 'center',
       gap: spacing.xs,
       marginTop: -AVATAR_SIZE / 2,
       paddingHorizontal: spacing.lg,
     },
+    uploadError: { ...typography.caption, color: colors.danger, textAlign: 'center' },
     card: {
       gap: spacing.md,
       padding: spacing.lg,

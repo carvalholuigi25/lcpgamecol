@@ -26,6 +26,10 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{t('Search')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="chatbot">
+        <NativeTabs.Trigger.Label>{t('Chatbot')}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="bubble.left.and.bubble.right.fill" md="chat" />
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="news">
         <NativeTabs.Trigger.Label>{t('News')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="newspaper.fill" md="newspaper" />

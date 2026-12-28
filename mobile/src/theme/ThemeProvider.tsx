@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Appearance, useColorScheme } from 'react-native';
+import { AccessibilityInfo, Appearance, Platform, useColorScheme } from 'react-native';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
 import { readPreference, writePreference } from '@/storage/preferences';
@@ -147,6 +147,7 @@ export function ThemeProvider({
   // Native UI (tab bar, alerts, keyboards) follows the app-level appearance, not our
   // context, so mirror the scheme there. 'auto' removes the override.
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     Appearance.setColorScheme(preference === 'system' ? 'auto' : scheme);
   }, [preference, scheme]);
 

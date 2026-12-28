@@ -280,6 +280,17 @@ def test_admin_dashboard_page_and_assets_are_served(client):
         assert {"core/loading", "core/preferences"} <= set(bundled_modules(shelf_page))
 
 
+def test_admin_stylesheet_uses_the_served_bootstrap_icons_asset(client):
+    stylesheet = client.get("/public/styles/css/admin.css")
+
+    assert stylesheet.headers["content-type"].startswith("text/css")
+    assert '@import"/nmodules/bootstrap-icons/font/bootstrap-icons.css"' in stylesheet.text
+    assert "@nmodules/bootstrap-icons" not in stylesheet.text
+    icons = client.get("/nmodules/bootstrap-icons/font/bootstrap-icons.css")
+    assert icons.status_code == 200
+    assert icons.headers["content-type"].startswith("text/css")
+
+
 @pytest.mark.parametrize("theme", ["sunsetvibes", "cyber-retro", "rgb"])
 def test_site_pages_offer_the_api_docs_themes(client, theme):
     pages = ("/pages/admin/admin.html", "/pages/games/games.html", "/pages/games/games_releases.html")

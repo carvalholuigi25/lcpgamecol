@@ -39,3 +39,6 @@ mobile/node_modules/
 mobile/coverage/
 mobile/package-lock.json
 concepts/
+launchers/**/bin/
+launchers/**/obj/
+launchers/rust/target/

@@ -57,12 +57,18 @@ class UploadBodyLimitMiddleware:
     def __init__(self, app):
         self.app = app
 
+    @staticmethod
+    def _is_upload_request(scope) -> bool:
+        if scope["type"] != "http" or scope["method"] != "POST":
+            return False
+        return scope["path"].rstrip("/") in {
+            "/admin/uploads",
+            "/users/me/profile/images/avatar",
+            "/users/me/profile/images/cover",
+        }
+
     async def __call__(self, scope, receive, send):
-        if (
-            scope["type"] != "http"
-            or scope["method"] != "POST"
-            or scope["path"].rstrip("/") != "/admin/uploads"
-        ):
+        if not self._is_upload_request(scope):
             await self.app(scope, receive, send)
             return
 
@@ -169,19 +175,35 @@ def get_upload_limits() -> dict:
     }
 
 
-@router.post("", status_code=status.HTTP_201_CREATED)
-async def upload_file(file: UploadFile, principal: Principal = ADMIN_PRINCIPAL) -> dict:
+async def store_upload(
+    file: UploadFile, principal: Principal, *, images_only: bool = False
+) -> dict:
     original_name = sanitize_filename(file.filename)
     extension = os.path.splitext(original_name)[1].lower()
-    allowed_extensions = {ext for details in ALLOWED_TYPES.values() for ext in details["extensions"]}
+    allowed_types = {
+        content_type: details
+        for content_type, details in ALLOWED_TYPES.items()
+        if not images_only or details["inline"]
+    }
+    allowed_extensions = {
+        extension
+        for details in allowed_types.values()
+        for extension in details["extensions"]
+    }
     if extension not in allowed_extensions:
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail="Only PNG, JPEG, GIF, WebP, and PDF files can be uploaded.",
+            detail=(
+                "Only PNG, JPEG, GIF, and WebP images can be uploaded."
+                if images_only
+                else "Only PNG, JPEG, GIF, WebP, and PDF files can be uploaded."
+            ),
         )
 
     with closing(get_connection()) as connection:
-        count = connection.execute("SELECT COUNT(*) FROM uploads").fetchone()[0]
+        count = connection.execute(
+            "SELECT COUNT(*) FROM uploads"
+        ).fetchone()[0]
     if count >= UPLOAD_MAX_FILES:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -211,13 +233,14 @@ async def upload_file(file: UploadFile, principal: Principal = ADMIN_PRINCIPAL) 
         if size == 0:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The file is empty.")
         content_type = detect_content_type(header)
-        if content_type is None or extension not in ALLOWED_TYPES[content_type]["extensions"]:
+        type_details = allowed_types.get(content_type or "")
+        if type_details is None or extension not in type_details["extensions"]:
             raise HTTPException(
                 status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
                 detail="The file contents do not match an allowed file type.",
             )
 
-        stored_name = f"{upload_id}{ALLOWED_TYPES[content_type]['extensions'][0]}"
+        stored_name = f"{upload_id}{type_details['extensions'][0]}"
         final_path = _upload_path(stored_name)
         os.replace(temporary_path, final_path)
     except BaseException:
@@ -243,6 +266,11 @@ async def upload_file(file: UploadFile, principal: Principal = ADMIN_PRINCIPAL) 
         final_path.unlink(missing_ok=True)
         raise
     return _upload_record(_get_upload_row(upload_id))
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+async def upload_file(file: UploadFile, principal: Principal = ADMIN_PRINCIPAL) -> dict:
+    return await store_upload(file, principal)
 
 
 @router.get("/{upload_id}")

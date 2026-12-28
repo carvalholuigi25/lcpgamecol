@@ -156,6 +156,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/users/profile-images/{upload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile Image */
+        get: operations["get_profile_image_users_profile_images__upload_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/users": {
         parameters: {
             query?: never;
@@ -185,6 +202,23 @@ export interface paths {
         /** Update My Profile */
         put: operations["update_my_profile_users_me_profile_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/profile/images/{image_kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Profile Image */
+        post: operations["upload_profile_image_users_me_profile_images__image_kind__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1377,6 +1411,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/chatbot/command": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run Chatbot Command */
+        post: operations["run_chatbot_command_chatbot_command_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/dashboard": {
         parameters: {
             query?: never;
@@ -2058,10 +2109,27 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Body_upload_profile_image_users_me_profile_images__image_kind__post */
+        Body_upload_profile_image_users_me_profile_images__image_kind__post: {
+            /** File */
+            file: string;
+        };
         /** ChallengeBody */
         ChallengeBody: {
             /** Challenge Token */
             challenge_token: string;
+        };
+        /** ChatbotCommand */
+        ChatbotCommand: {
+            /** Message */
+            message: string;
+        };
+        /** ChatbotReply */
+        ChatbotReply: {
+            /** Command */
+            command: string;
+            /** Reply */
+            reply: string;
         };
         /** ClientConfig */
         ClientConfig: {
@@ -3053,6 +3121,37 @@ export interface operations {
             };
         };
     };
+    get_profile_image_users_profile_images__upload_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_current_user_profile_users_get: {
         parameters: {
             query?: never;
@@ -3118,6 +3217,43 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_profile_image_users_me_profile_images__image_kind__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                image_kind: "avatar" | "cover";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_profile_image_users_me_profile_images__image_kind__post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
                     };
                 };
             };
@@ -5673,6 +5809,39 @@ export interface operations {
                     "application/json": {
                         [key: string]: number | string;
                     };
+                };
+            };
+        };
+    };
+    run_chatbot_command_chatbot_command_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatbotCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatbotReply"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

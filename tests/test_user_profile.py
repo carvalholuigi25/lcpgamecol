@@ -70,6 +70,59 @@ def test_viewers_can_edit_their_own_profile(client, viewer_headers):
     assert client.get("/users/me/profile", headers=viewer_headers).json()["avatar_url"] == "https://example.com/a.png"
 
 
+@pytest.mark.parametrize(
+    "kind,profile_field",
+    [("avatar", "avatar_url"), ("cover", "cover_url")],
+)
+def test_viewers_can_upload_profile_images(client, viewer_headers, kind, profile_field):
+    image = b"\x89PNG\r\n\x1a\nprofile-image"
+
+    response = client.post(
+        f"/users/me/profile/images/{kind}",
+        headers=viewer_headers,
+        files={"file": (f"{kind}.png", image, "image/png")},
+    )
+
+    assert response.status_code == 201
+    image_url = response.json()["url"]
+    profile = client.get("/users/me/profile", headers=viewer_headers).json()
+    assert profile[profile_field] == image_url
+    download = client.get(image_url)
+    assert download.status_code == 200
+    assert download.content == image
+    assert download.headers["content-type"] == "image/png"
+
+
+def test_profile_image_upload_rejects_non_images(client, viewer_headers):
+    response = client.post(
+        "/users/me/profile/images/cover",
+        headers=viewer_headers,
+        files={"file": ("document.pdf", b"%PDF-1.7", "application/pdf")},
+    )
+
+    assert response.status_code == 415
+    profile = client.get("/users/me/profile", headers=viewer_headers).json()
+    assert profile["cover_url"] is None
+
+
+def test_unreferenced_profile_images_are_not_served(client, viewer_headers):
+    uploaded = client.post(
+        "/users/me/profile/images/avatar",
+        headers=viewer_headers,
+        files={"file": ("avatar.png", b"\x89PNG\r\n\x1a\nprofile-image", "image/png")},
+    )
+    assert uploaded.status_code == 201
+    image_url = uploaded.json()["url"]
+
+    client.put(
+        "/users/me/profile",
+        headers=viewer_headers,
+        json={"avatar_url": None},
+    )
+
+    assert client.get(image_url).status_code == 404
+
+
 def test_saving_without_favorites_keeps_them(client, viewer_headers):
     game_id = add_game("Alpha")
     client.put(f"/games/{game_id}/favorite", headers=viewer_headers)

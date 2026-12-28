@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A command-only chatbot at `/chatbot` on the web and as a mobile app tab. It supports `help`, `time`, `date`, `hello`, `gameslist`, `gamesrelease`, `collection`, `rank`, `xp`, `myfavoritegames`, `gameswishlist`, and `searchgames <title>`, using existing library and profile data without AI or external services.
 - Mobile app themes: **Cool Sunset Vibes** (a neon dusk gradient in purple, pink and orange), **Liquid Glass** and **RGB**, matching the website's sunsetvibes, liquid-glass and rgb themes. Themes can now draw a gradient behind every screen and a soft glow around cards.
 - Mobile app: **Settings → Time zone** picks the zone for the clock and for times shown in notifications, XP history and feedback, or follows the device (**Automatic**). The choice is remembered.
 - Mobile app: **Settings → Accessibility**: text size (Small to Extra large, on top of the device's own text size), **High contrast** (black or white pages, pure text and solid outlines, no gradients), **Bold text**, and **Reduce motion** (like the device, always or never) for fades, parallax, button springs and Reanimated transitions. The choices are remembered.

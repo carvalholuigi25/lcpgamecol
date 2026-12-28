@@ -1,3 +1,5 @@
+import importlib
+import os
 import sqlite3
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
@@ -53,8 +55,31 @@ def temp_db(tmp_path, monkeypatch):
     return tmp_path / "test.db"
 
 
-def test_database_path_is_next_to_database_module():
-    assert database.DATABASE_PATH == Path(database.__file__).parent / "mydb.db"
+def test_database_path_is_next_to_database_module(monkeypatch):
+    original_path = os.environ.get("DATABASE_PATH")
+    monkeypatch.delenv("DATABASE_PATH", raising=False)
+    try:
+        importlib.reload(database)
+        assert database.DATABASE_PATH == Path(database.__file__).parent / "mydb.db"
+    finally:
+        if original_path is not None:
+            monkeypatch.setenv("DATABASE_PATH", original_path)
+            importlib.reload(database)
+
+
+def test_database_path_can_be_configured_with_environment(monkeypatch, tmp_path):
+    original_path = os.environ.get("DATABASE_PATH")
+    configured_path = tmp_path / "custom.db"
+    monkeypatch.setenv("DATABASE_PATH", str(configured_path))
+    try:
+        importlib.reload(database)
+        assert database.DATABASE_PATH == configured_path
+    finally:
+        if original_path is None:
+            monkeypatch.delenv("DATABASE_PATH", raising=False)
+        else:
+            monkeypatch.setenv("DATABASE_PATH", original_path)
+        importlib.reload(database)
 
 
 def test_auth_and_database_live_in_backend_package():

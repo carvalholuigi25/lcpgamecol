@@ -22,6 +22,8 @@ This project was developed with assistance from AI coding tools. AI was used to 
 - Python and Node.js with npm
 - IGDB/Twitch API credentials only if you want to use IGDB-powered features
 
+See [BUILDING.md](BUILDING.md) for platform-specific setup and build instructions.
+
 ## Setup
 
 From the project folder, create and activate a Python environment, install the Python packages, and install the Node.js packages:
@@ -33,8 +35,6 @@ python -m pip install -r requirements.txt
 python -m pip install "msgpack>=1.2.3"
 npm install
 ```
-
-The second `pip install` replaces the vulnerable `msgpack` version that `signalrcore` pins. pip then reports that `signalrcore` requires `msgpack==1.1.2`; the test that uses `signalrcore` still passes, so you can ignore the warning.
 
 The security audit (`npm run security`) also needs Semgrep. Semgrep pins vulnerable versions of `mcp` and `opentelemetry-api`, so install it in its own environment instead of the project's. On Linux or in WSL:
 
@@ -78,12 +78,37 @@ This builds the CSS, minifies the JavaScript, and starts the development server 
 npm run startapp
 ```
 
+### Launchers
+
+The Avalonia desktop launcher and Rust terminal launcher load available commands from
+the root and `mobile/package.json` files:
+
+```powershell
+npm run launcher:desktop
+npm run launcher:cli
+```
+
+They require the .NET 11 SDK, Rust, Node.js/npm, and Git. The desktop launcher has
+White, Dark, Auto (light during the day and dark overnight), and Liquid Glass
+(translucent glass-inspired surfaces) themes. Use **Check updates**
+to fetch the current Git branch's remote and compare incoming commits; it does not
+change the working tree. The desktop launcher stops the full process tree started by
+a selected script. Run its process-lifecycle regression test with:
+
+```powershell
+dotnet test launchers\dotnet\LcpGameCollection.Launcher.Tests
+```
+
+The Liquid Glass theme uses [LiquidGlassAvaloniaUI](https://github.com/KaranocaVe/LiquidGlassAvaloniaUI)
+for its Avalonia-native backdrop and optical surfaces.
+
 The app is available at:
 
 - Games library: <http://127.0.0.1:8000/library>
 - Local HTTPS games library: <https://localhost:8000/library> (after generating the development certificate and starting the HTTPS server)
 - Upcoming releases: <http://127.0.0.1:8000/library/releases>
 - Your profile (any signed-in user): <http://127.0.0.1:8000/profile>
+- Command chatbot (any signed-in user): <http://127.0.0.1:8000/chatbot>
 - Feedback (any signed-in user; administrators also answer it here): <http://127.0.0.1:8000/feedback>
 - Reset a forgotten password: <http://127.0.0.1:8000/reset-password>
 - Administrator dashboard: <http://127.0.0.1:8000/admin>
@@ -106,6 +131,7 @@ The seed data is defined in `backend/database/seed.sql`; running the seeder more
 
 - Create, browse, search, update, and delete games and achievements through the API.
 - Browse and search the game library, view release information, and manage collection data through the browser pages.
+- Use the command-only chatbot on the web or mobile app. It supports `help`, `time`, `date`, `hello`, `gameslist`, `gamesrelease`, `collection`, `rank`, `xp`, `myfavoritegames`, `gameswishlist`, and `searchgames <title>`; it does not use AI or external services.
 - Review collection statistics in the administrator dashboard. Dashboard data and write operations require the `admin` role.
 - Import and export the complete game library from the admin records panel as JSON, XML, CSV, Markdown, or PDF.
 - Move between pages with the sidebar, on every page once you're signed in. Its **Activity** group at the top has notifications, messages, and feedback; administrators also see the dashboard and tools groups. The menu button shows or hides it; on wide screens it collapses to icons, and on small screens it opens as an overlay.

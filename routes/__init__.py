@@ -20,6 +20,7 @@ def __getattr__(name: str):
 
     from routes.achievements.routes import router as achievements_router
     from routes.admin import router as admin_router
+    from routes.chatbot import router as chatbot_router
     from routes.games.igdb_imports import router as igdb_imports_router
     from routes.games.lists import router as game_lists_router
     from routes.games.moderation import admin_router as moderation_admin_router
@@ -59,5 +60,6 @@ def __getattr__(name: str):
     router.include_router(moderation_admin_router)
     router.include_router(igdb_imports_router)
     router.include_router(achievements_router)
+    router.include_router(chatbot_router)
     router.include_router(admin_router)
     return router
