@@ -22,6 +22,7 @@ Copy the activate.bat, activate.ps1 and activate.sh from scripts\pyenvact to the
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python -m pip install "msgpack>=1.2.3"
 npm install
 Copy-Item config_sample.env.txt config.env
 ```
@@ -48,6 +49,7 @@ Run these commands from the repository root:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m pip install "msgpack>=1.2.3"
 npm install
 cp config_sample.env.txt config.env
 ```
